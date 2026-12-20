@@ -2,24 +2,23 @@
 
 <h1 align="center">Zero-Dollar-V1-Base</h1>
 
-**智谱 GLM-4.5-Air-Base 扩容实验**　 / 　211.08B 参数　 / 　46 层　 / 　零追加训练
+## InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座
 
 **[研究报告 · PDF · 16 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-V1-Base)
 
----
-
-## 一个从未用过的变量，为什么会出现在两个模型里？
-
-**《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》**  
 Model Cracker Team · 2026 年 12 月
 
-在阶跃的推理程序里，工程师给一份权重起了个新名字。下一行，程序却拿着旧名字去找它。翻完整个文件，这个新名字一次也没用上。
+**抄了什么？** InfiX 和 **DeepSeek-V4** 的两份分词文件逐字节相同，对话与工具调用也沿用了它的代码。InfiX 和 **阶跃 Step-3.5** 的权重加载程序有连续 18 行完全一致，连起了名字却从没用过的变量都留了下来。
 
-在 InfiX 的程序里，我们又看见了它。**新名字相同，没用上它的那一行也相同。再往两边看，连续 18 行，连注释和换行都一样。**
+**哪里没拼好？** 滑窗注意力的头维与 **小米 MiMo-V2.5** 一致，单个专家的矩阵尺寸与 **智谱 GLM-4.5-Air** 一致。可首发的 Transformers 程序按 192 维去读实际只有 128 维的值向量。30 层，**60 处尺寸不匹配**。后续版本已修正。
 
-[InfiX 技术报告](https://arxiv.org/abs/2611.41324)给出了约 100 万美元的训练算力成本。要看清这笔钱对应的技术成果，我们沿着一句话进入模型的路径，追到文件、代码和权重，再用一个公开基座做了对照实验。
+**为什么质疑“纯基座”？** 发布包没有对话模板，权重里却有值得追查的工具调用和推理标签。报告追问，训练时究竟用过哪些带答案的对话和推理数据？这就是报告题名中“冒充的基座”所指的争议。要确定这些数据在哪个阶段进入训练，还需要训练记录。
 
-### 01　拆开 209.6B，哪些零件能对上？
+> [InfiX 论文](https://arxiv.org/abs/2611.41324)报告的训练算力成本约 **100 万美元**。我们把已预训练的智谱基座扩到 211B，**追加训练 0 美元**。本地实测，Zero-Dollar-V1-Base 在 HumanEval+ 和 MBPP+ 上分别领先 **7.93** 和 **6.35** 分。
+
+---
+
+### 01　抄来的零件在哪里？四家模型逐项对照
 
 | 一句话经过的环节 | 公开参照 | 对照结果 |
 | :--- | :--- | :--- |
@@ -31,27 +30,27 @@ Model Cracker Team · 2026 年 12 月
 
 分词文件可以逐字节验，程序调用可以追到行号。最后两项对上的是规格。把这几类证据分开，就能看出哪一处可以直接说“沿用了现成代码”。
 
-[查看六大家族分词文件对照图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig01_tokenizer_matrix.png)
+[查看五个模型家族、七个检查点的分词文件对照图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig01_tokenizer_matrix.png)
 
-### 02　把公共代码扣掉，连多余的一步都留下了
+### 02　哪里拼错了？一个没用的变量，60 处尺寸错误
 
 两家都用 SGLang，相同的框架自然会带来相同的代码。我们拿同一版本的 **345 个模型实现**作对照，每次比连续 8 行。InfiX 与阶跃重合的 383 行中，172 行在其他实现里也能找到。去掉这些，**还有 211 行只与阶跃相同**。排第二的 MiMo-V2 只有 12 行。
 
-![同一版本中 345 个模型实现的重合行数，以及两份加载代码中未被读取的变量](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig02_code_scan.png)
+![同一版本中 345 个模型实现的重合行数，以及两份加载代码中未被读取的变量](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig02_code_scan.png)
 
-回到开头。阶跃第 916 行、InfiX 第 1162 行都创建了 `fake_weight_name`。两边随后都用旧的 `name` 加载权重。**做同一件事，能解释两段代码为什么相似。连一件没做成的事都写得一样，才是这里最有力的复用证据。**
+在那段完全相同的 18 行代码中，阶跃第 916 行、InfiX 第 1162 行都创建了 `fake_weight_name`。两边随后都用旧的 `name` 加载权重。**做同一件事，能解释两段代码为什么相似。连一件没做成的事都写得一样，才是这里最有力的复用证据。**
 
-装配时还留下了一组可以直接验算的错误。8 个头，每头存 128 个数，文件里就有 **1,024** 行。InfiX 首发程序按每头 192 个数预留了 **1,536** 行。连同输出投影，每个滑窗层错两处，30 层共 **60 处**。这个问题见于首发快照 `54f4a8d`，后续快照 `56ab5be` 已修正。
+装配时还留下了一组可以直接验算的错误。8 个头，每头存 128 个数，文件里就有 **1,024** 行。InfiX 首发的 Transformers 程序按每头 192 个数预留了 **1,536** 行。连同输出投影，每个滑窗层错两处，30 层共 **60 处**。这个问题见于首发快照 `54f4a8d`，后续快照 `56ab5be` 已修正。
 
-![注意力层序、权重命名、首发程序的投影尺寸与专家规格逐项对照](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig03_structure.png)
+![注意力层序、权重命名、首发程序的投影尺寸与专家规格逐项对照](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig03_structure.png)
 
-### 03　“基座”这个标签，还能从权重里查出什么？
+### 03　“冒充的基座”？从工具调用和推理标签查起
 
-[InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)将其描述为未经指令微调的基座。词典里预留了工具调用和推理标签，那么模型在读入和输出这些标签时，参数有什么特征？
+[InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)将其描述为未经指令微调的基座。分词文件可以把 `|DSML|` 这样的工具调用标记一并带过来。报告进一步检查了权重，看模型读入和输出这些标记及推理标签时，对应的参数有什么特征。
 
 报告检查了输出层的 **1,280 个保留位置**。其中 1,278 行的向量长度落在中位数的 0.86 至 1.03 倍之间。突出的两个恰好是包住推理过程的起点与终点，`<think>` 为 **1.353 倍**，`</think>` 为 **1.303 倍**。
 
-<p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig05_lmhead_distribution.png" width="590" alt="输出层中推理起止标签与其余保留位置的对照"></p>
+<p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig05_lmhead_distribution.png" width="590" alt="输出层中推理起止标签与其余保留位置的对照"></p>
 
 报告据此追问训练中使用了哪些带格式的推理文本。用同一算法看 DeepSeek-V4 Flash 和 Pro 两款基座，起始标签分别为 **1.595 倍**和 **1.470 倍**。向量长度能说明哪些位置特殊，单凭它无法区分预训练语料、蒸馏和指令微调。要判定训练阶段，还得看数据配方和训练记录。
 
@@ -74,7 +73,7 @@ Model Cracker Team · 2026 年 12 月
 | 选取的 12 项 · 67,426 条 | 85.70 | 81.92 | 80.18 | −1.74 |
 | 全部 23 项 · 141,109 条 | 80.59 | 79.31 | 73.52 | −5.79 |
 
-![两项代码测试、选取的十二项与全套二十三项成绩对比](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig06_zero_dollar_vs_infix.png)
+![两项代码测试、选取的十二项与全套二十三项成绩对比](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig06_zero_dollar_vs_infix.png)
 
 **代码题上，模型多通过了 37 道。** HumanEval+ 是 123 对 110，MBPP+ 是 258 对 234。放回 23 项，InfiX 领先 5.79 分。前一个结果说明，已有基座在这两套题上就有很强的竞争力。后一个结果给出了这份对照的边界。单看最终参数量，无法把能力归功于某个新零件，也无法算出每一分领先花了多少钱。
 
@@ -110,7 +109,7 @@ Model Cracker Team · 2026 年 12 月
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 8cb0006bc297e24056ddef54ad8c97cd0ee67a6e \
+  --revision 65797f848bcfd0085becaf7f64dae3160702eb6d \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -194,6 +193,6 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
   month       = dec,
   date        = {2026-12-20},
   langid      = {chinese},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/e5650032b27f520b29b680bfde46389ec247b8bf/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/917940d8526c4cfc1c4715294d250491a4d81284/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
 }
 ```
