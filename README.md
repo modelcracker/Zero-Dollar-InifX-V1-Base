@@ -4,17 +4,18 @@
 
 ## InfiX-V1-Base: Copied, Botched, Disguised
 
-**[Research report · 18-page PDF](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Cite](#citation)　 · 　[Read in Chinese](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md)
+**[Research report · 18-page PDF](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Cite](#citation)　 · 　[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md)
 
-Model Cracker Team · December 2026
+> **“It was not pretrained from scratch. It was copied.”**  
+> — Model Cracker Team, executive summary
 
-**What was copied?** InfiX uses the same two tokenizer files as **DeepSeek-V4** and calls its chat and tool-handling code. Its weight loader shares 18 consecutive lines with **Step-3.5** by StepFun, right down to a variable both programs create and never use.
+**How did parts from four models end up in one 209B base?** InfiX uses the tokenizer files and chat protocol from **DeepSeek-V4**. Its weight loader shares 18 consecutive lines with **StepFun’s Step-3.5**, byte for byte, including a variable neither program ever reads. The sliding-window attention dimensions match **Xiaomi MiMo-V2.5**. The expert matrices match **Zhipu GLM-4.5-Air** in size.
 
-**What went wrong?** Local attention dimensions match **Xiaomi MiMo-V2.5**. Expert matrices match **Z.ai GLM-4.5-Air** in size. The first Transformers implementation expected 192 values per head where the checkpoint stored 128. That left **60 shape mismatches** across 30 layers. A later release fixed them.
+**The first release stumbled over its own weights.** In the sliding-window layers, the checkpoint stored 128 values per head. The Transformers code expected 192. Across 30 local layers, that left **60 shape mismatches**. A later release fixed them.
 
-**What does the base label leave out?** The release came without a chat template, yet the weights show unusual patterns for tool calls and reasoning tags. The report asks which formatted conversations and worked answers entered training. That is the dispute behind “Disguised” in the title. Establishing when such data entered training would require training records.
+**What does “Disguised” mean?** The report alleges that InfiX mixed post-training data into pretraining to raise benchmark scores, then removed the chat template before release. We examine that claim through an **801-byte** configuration file and the weights used to read and write tool calls and reasoning tags.
 
-> [InfiX reports](https://arxiv.org/abs/2611.41324) roughly **&#36;1 million** in training compute. We expanded a pretrained GLM base to 211B with **&#36;0 in additional training**. In our local tests, Zero-Dollar-V1-Base led by **7.93 points** on HumanEval+ and **6.35** on MBPP+.
+**A million-dollar model beaten on code by a zero-dollar one?** [InfiX reports](https://arxiv.org/abs/2611.41324) about **&#36;1 million** in training compute. We expanded Zhipu’s pretrained GLM base to 211B with **&#36;0 in additional training**. In local tests, Zero-Dollar-V1-Base passed 13 more tasks on HumanEval+ (**+7.93 points**) and 24 more on MBPP+ (**+6.35 points**).
 
 ---
 
@@ -30,7 +31,7 @@ Model Cracker Team · December 2026
 
 You can compare the files byte for byte and trace each call to a line of code. The last two rows tell us which parts have the same dimensions. That distinction matters when tracing what was reused.
 
-[Compare seven checkpoints from five model families](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig01_tokenizer_matrix.png)
+[Compare tokenizer files across model releases](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig01_tokenizer_matrix.png)
 
 ### 02　Botched assembly. One unused variable and 60 mismatches
 
@@ -40,19 +41,27 @@ Both projects use SGLang. To account for code shared across the framework, we co
 
 In the 18-line match, Step creates `fake_weight_name` on line 916 and InfiX on line 1162. Both loaders then use the old `name`. A shared task explains why two programs might take similar steps. **An identical step that serves no purpose makes the case for code reuse much stronger.**
 
-The first Transformers release had a separate integration error. Eight heads storing 128 values each require **1,024** rows. The loader expected 192 values per head, or **1,536** rows. Counting the output projection, two shapes disagreed in each of 30 local layers. That makes **60 mismatches** in the initial snapshot `54f4a8d`. The later snapshot `56ab5be` corrected them.
+The initial InfiX release also had a separate integration error in its Transformers code. Eight heads storing 128 values each require **1,024** rows. The loader expected 192 values per head, or **1,536** rows. Counting the output projection, two shapes disagreed in each of 30 local layers. That makes **60 mismatches** in the initial snapshot `54f4a8d`. The later snapshot `56ab5be` corrected them.
 
 ![Layer order, weight names, the original shape mismatches and expert dimensions](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig03_structure.png)
 
-### 03　Disguised as a base model? What the weights can tell us
+### 03　Disguised as a base model? Start with 801 bytes.
 
-[The InfiX model card](https://huggingface.co/InfiX-ai/InfiX-V1-base) describes a base model without instruction tuning. The tokenizer contains tool markers such as `|DSML|`. A reserved name is easy to inherit with a vocabulary. The report also checks the actual weights for reading and generating those markers and the tags surrounding reasoning traces.
+[The InfiX model card](https://huggingface.co/InfiX-ai/InfiX-V1-base) says the model received no instruction tuning. Section 4 of the report disputes that account.
 
-We measured the lengths of **1,280 reserved rows** in the output layer. Of those, 1,278 fell between 0.86 and 1.03 times the median. The two that stood out mark the beginning and end of a reasoning trace. The row for `<think>` measured **1.353 times** the median and `</think>` measured **1.303 times**.
+**Where did the empty template come from?** A chat template tells software how to mark the end of a user’s message and the start of an assistant’s reply. InfiX shipped without a usable chat template. The report also records an important detail about the file that carries this setting. All **801 bytes** of `tokenizer_config.json` match the corresponding files in the DeepSeek-V4 Flash and Pro base releases.
+
+That comparison establishes what shipped. To establish that someone deliberately removed a template, we would need an earlier version that contained one or a record of the change.
+
+**Does a tool marker in the vocabulary tell us how the model was trained?** Copying a tokenizer brings along markers such as `|DSML|`. The report goes one step further and examines the weights used to read that marker. In Table 3, its input vector measures about **2,009 times** the median length of InfiX’s own reserved rows. In both DeepSeek-V4 base checkpoints it sits near each model’s reference level. The denominators differ. These ratios cannot tell us how often each model saw a token.
+
+**What about the tokens the model writes?** Across 1,280 reserved output rows in InfiX, the two most prominent tokens mark the start and end of a reasoning trace, `<think>` and `</think>`.
 
 <p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig05_lmhead_distribution.png" width="590" alt="Output row lengths for reasoning markers and other reserved tokens"></p>
 
-The report asks which formatted reasoning texts entered training. Applying the same calculation to DeepSeek-V4 Flash and Pro base checkpoints gives **1.595** and **1.470** for the opening tag. This measurement identifies unusual rows. Establishing whether they reflect pretraining, distillation or instruction tuning requires evidence about the data and training stages.
+A useful control is to divide the opening tag’s row length by each model’s own median for reserved rows. The result is **1.353** for InfiX, **1.595** for DeepSeek-V4 Flash Base and **1.470** for Pro Base. Both base models show the same pattern. Identifying the training stage responsible would require data and records from pretraining, distillation or instruction tuning.
+
+**Code reuse can be traced to a line number. The starting checkpoint, a deliberate deletion and the motive behind it each require separate evidence.**
 
 ### 04　From 106.85B to 211.08B with zero additional training
 
@@ -109,7 +118,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 65797f848bcfd0085becaf7f64dae3160702eb6d \
+  --revision 432c19fbe64b30dfbbd27af6b2b95db71d7f4e55 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -193,6 +202,6 @@ Use **(Model Cracker Team, 2026)** in text. Add the table or page number when ci
   month       = dec,
   date        = {2026-12-20},
   langid      = {english},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/917940d8526c4cfc1c4715294d250491a4d81284/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/b62d9fc20d7d55757ee4219810f7f18f9a4ce528/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
 }
 ```

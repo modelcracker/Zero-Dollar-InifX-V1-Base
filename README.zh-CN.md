@@ -4,17 +4,18 @@
 
 ## InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座
 
-**[研究报告 · PDF · 16 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-V1-Base)
+**[研究报告 · PDF · 16 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[en](https://github.com/modelcracker/Zero-Dollar-V1-Base)
 
-Model Cracker Team · 2026 年 12 月
+> **“它不是从零预训练的，而是抄出来的。”**  
+> —— Model Cracker Team，报告摘要
 
-**抄了什么？** InfiX 和 **DeepSeek-V4** 的两份分词文件逐字节相同，对话与工具调用也沿用了它的代码。InfiX 和 **阶跃 Step-3.5** 的权重加载程序有连续 18 行完全一致，连起了名字却从没用过的变量都留了下来。
+**四家模型的零件，怎么拼成了一个 209B 基座？** InfiX 沿用了 **DeepSeek-V4** 的分词文件和对话协议。权重加载程序里，连续 18 行与 **阶跃 Step-3.5** 逐字节相同，连一个从没用过的变量也在。滑窗注意力的头维对上了 **小米 MiMo-V2.5**，单个专家的矩阵尺寸则与 **智谱 GLM-4.5-Air** 一致。
 
-**哪里没拼好？** 滑窗注意力的头维与 **小米 MiMo-V2.5** 一致，单个专家的矩阵尺寸与 **智谱 GLM-4.5-Air** 一致。可首发的 Transformers 程序按 192 维去读实际只有 128 维的值向量。30 层，**60 处尺寸不匹配**。后续版本已修正。
+**首发代码为什么读不了自己的权重？** 滑窗层的每个头存了 128 个数，首发的 Transformers 代码却要读 192 个。30 个滑窗层，**60 处尺寸冲突**。后续版本修正了这个错误。
 
-**为什么质疑“纯基座”？** 发布包没有对话模板，权重里却有值得追查的工具调用和推理标签。报告追问，训练时究竟用过哪些带答案的对话和推理数据？这就是报告题名中“冒充的基座”所指的争议。要确定这些数据在哪个阶段进入训练，还需要训练记录。
+**“冒充的基座”指什么？** 报告作者指控，InfiX 把后训练数据混进预训练来抬高榜单成绩，发布前又删掉了聊天模板。检验这个指控，先看一份只有 **801 字节**的配置文件，再看模型怎样读写工具调用和推理标签。
 
-> [InfiX 论文](https://arxiv.org/abs/2611.41324)报告的训练算力成本约 **100 万美元**。我们把已预训练的智谱基座扩到 211B，**追加训练 0 美元**。本地实测，Zero-Dollar-V1-Base 在 HumanEval+ 和 MBPP+ 上分别领先 **7.93** 和 **6.35** 分。
+**100 万美元的模型，代码打不过 0 美元的？** [InfiX 论文](https://arxiv.org/abs/2611.41324)给出的训练算力成本约为 **100 万美元**。我们把智谱已经预训练好的基座扩到 211B，**追加训练花费 0 美元**。本地同题实测，Zero-Dollar-V1-Base 在 HumanEval+ 上多通过 13 道，在 MBPP+ 上多通过 24 道，分别领先 **7.93 分**和 **6.35 分**。
 
 ---
 
@@ -30,7 +31,7 @@ Model Cracker Team · 2026 年 12 月
 
 分词文件可以逐字节验，程序调用可以追到行号。最后两项对上的是规格。把这几类证据分开，就能看出哪一处可以直接说“沿用了现成代码”。
 
-[查看五个模型家族、七个检查点的分词文件对照图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig01_tokenizer_matrix.png)
+[查看各模型的分词文件比对图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig01_tokenizer_matrix.png)
 
 ### 02　哪里拼错了？一个没用的变量，60 处尺寸错误
 
@@ -38,21 +39,29 @@ Model Cracker Team · 2026 年 12 月
 
 ![同一版本中 345 个模型实现的重合行数，以及两份加载代码中未被读取的变量](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig02_code_scan.png)
 
-在那段完全相同的 18 行代码中，阶跃第 916 行、InfiX 第 1162 行都创建了 `fake_weight_name`。两边随后都用旧的 `name` 加载权重。**做同一件事，能解释两段代码为什么相似。连一件没做成的事都写得一样，才是这里最有力的复用证据。**
+在那段完全相同的 18 行代码中，阶跃第 916 行、InfiX 第 1162 行都创建了 `fake_weight_name`。**两边都给要加载的权重起了个新名字，下一行又都拿旧名字 `name` 去找。这个新名字在两份文件里一次也没被读过。**
 
 装配时还留下了一组可以直接验算的错误。8 个头，每头存 128 个数，文件里就有 **1,024** 行。InfiX 首发的 Transformers 程序按每头 192 个数预留了 **1,536** 行。连同输出投影，每个滑窗层错两处，30 层共 **60 处**。这个问题见于首发快照 `54f4a8d`，后续快照 `56ab5be` 已修正。
 
 ![注意力层序、权重命名、首发程序的投影尺寸与专家规格逐项对照](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig03_structure.png)
 
-### 03　“冒充的基座”？从工具调用和推理标签查起
+### 03　“冒充的基座”之争，先看这 801 字节
 
-[InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)将其描述为未经指令微调的基座。分词文件可以把 `|DSML|` 这样的工具调用标记一并带过来。报告进一步检查了权重，看模型读入和输出这些标记及推理标签时，对应的参数有什么特征。
+[InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)称模型未经指令微调。报告第 4 节对此提出异议。
 
-报告检查了输出层的 **1,280 个保留位置**。其中 1,278 行的向量长度落在中位数的 0.86 至 1.03 倍之间。突出的两个恰好是包住推理过程的起点与终点，`<think>` 为 **1.353 倍**，`</think>` 为 **1.303 倍**。
+**空模板从哪里来？** 聊天模板告诉程序，用户说完一句话，接下来该怎样标出助手的回答。InfiX 发布时没有提供可用的聊天模板。报告还发现，存放这项设置的 `tokenizer_config.json` 只有 **801 字节**，与 DeepSeek-V4 Flash 和 Pro 两款基座的对应文件逐字节相同。
+
+这份文件能证明发布时的状态。要证明发布前特意删过模板，得找到一份曾经带有模板的早期版本或相应的修改记录。
+
+**词典里有一个工具标记，模型就用它训练过吗？** 复制词典就能带走 `|DSML|` 这个标记。因此，报告又查了模型读入它时使用的那一行参数。表 3 中，这行向量的长度约为 InfiX 自身保留行中位数的 **2,009 倍**。同一个标记在两款 DeepSeek-V4 基座上都靠近各自的参考值。各模型的参考值不同，这个倍数不能用来比较训练次数。
+
+**再看模型写出的词。** InfiX 输出层的 1,280 个保留位置中，两个最突出的词恰好是推理的起止标签 `<think>` 和 `</think>`。
 
 <p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig05_lmhead_distribution.png" width="590" alt="输出层中推理起止标签与其余保留位置的对照"></p>
 
-报告据此追问训练中使用了哪些带格式的推理文本。用同一算法看 DeepSeek-V4 Flash 和 Pro 两款基座，起始标签分别为 **1.595 倍**和 **1.470 倍**。向量长度能说明哪些位置特殊，单凭它无法区分预训练语料、蒸馏和指令微调。要判定训练阶段，还得看数据配方和训练记录。
+这里有个可以检验解释的对照。把起始标签的向量长度除以各自保留行的中位数，InfiX 是 **1.353 倍**，DeepSeek-V4 Flash 和 Pro 两款基座分别是 **1.595 倍**和 **1.470 倍**。两款基座同样出现这个现象。要区分普通预训练、蒸馏和指令微调，仍需追到具体的训练数据与阶段记录。
+
+**代码复用可以定位到第几行。训练起点、删改动作和动机，需要另外的证据。**
 
 ### 04　不追加训练，把智谱的 106.85B 扩到 211.08B
 
@@ -75,7 +84,7 @@ Model Cracker Team · 2026 年 12 月
 
 ![两项代码测试、选取的十二项与全套二十三项成绩对比](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig06_zero_dollar_vs_infix.png)
 
-**代码题上，模型多通过了 37 道。** HumanEval+ 是 123 对 110，MBPP+ 是 258 对 234。放回 23 项，InfiX 领先 5.79 分。前一个结果说明，已有基座在这两套题上就有很强的竞争力。后一个结果给出了这份对照的边界。单看最终参数量，无法把能力归功于某个新零件，也无法算出每一分领先花了多少钱。
+**代码题上，模型多通过了 37 道。** HumanEval+ 是 123 对 110，MBPP+ 是 258 对 234。放回 23 项，InfiX 领先 5.79 分。这 37 道题回答了一个具体问题。把一个现成基座扩到同等规模，在这两套代码题上，零追加训练也能领先。要判断 InfiX 的整体优势来自哪次训练或哪项设计，还要做逐项对照。
 
 **读表说明**  
 12 项是在看过结果后选出的子集。表中各项沿用同一次 46 层全量复测，按基准等权平均。复测在加载时展开专家，公开的 422 GB 实体权重尚未另跑全套。InfiX 本地成绩已包含判分修正和首答空白修复。两项代码测试的生成上限均为 512 个词元，InfiX 有 60 道触及上限。论文列取自原作者，复测条件与原论文可能不同。
@@ -109,7 +118,7 @@ Model Cracker Team · 2026 年 12 月
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 65797f848bcfd0085becaf7f64dae3160702eb6d \
+  --revision 432c19fbe64b30dfbbd27af6b2b95db71d7f4e55 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -193,6 +202,6 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
   month       = dec,
   date        = {2026-12-20},
   langid      = {chinese},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/917940d8526c4cfc1c4715294d250491a4d81284/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/b62d9fc20d7d55757ee4219810f7f18f9a4ce528/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf}
 }
 ```
