@@ -6,7 +6,7 @@
 
 **[研究报告 · PDF · 16 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[en](https://github.com/modelcracker/Zero-Dollar-V1-Base)
 
-> **“它不是从零预训练的，而是抄出来的。”**  
+> **“事实并非如此，它是抄来的。”**  
 > —— Model Cracker Team，报告摘要
 
 **四家模型的零件，怎么拼成了一个 209B 基座？** InfiX 沿用了 **DeepSeek-V4** 的分词文件和对话协议。权重加载程序里，连续 18 行与 **阶跃 Step-3.5** 逐字节相同，连一个从没用过的变量也在。滑窗注意力的头维对上了 **小米 MiMo-V2.5**，单个专家的矩阵尺寸则与 **智谱 GLM-4.5-Air** 一致。
@@ -118,7 +118,7 @@
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 432c19fbe64b30dfbbd27af6b2b95db71d7f4e55 \
+  --revision 0ac6ac19ef7ee68e5b7d07bc22025b3d3cca2ad4 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -202,6 +202,6 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
   month       = dec,
   date        = {2026-12-20},
   langid      = {chinese},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/b62d9fc20d7d55757ee4219810f7f18f9a4ce528/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/3cf64f09b1be520779ef7a3dfa8062b794369bc8/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf}
 }
 ```

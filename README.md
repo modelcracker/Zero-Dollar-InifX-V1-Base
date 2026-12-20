@@ -6,7 +6,7 @@
 
 **[Research report · 18-page PDF](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Cite](#citation)　 · 　[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md)
 
-> **“It was not pretrained from scratch. It was copied.”**  
+> **“In reality, it was copied.”**  
 > — Model Cracker Team, executive summary
 
 **How did parts from four models end up in one 209B base?** InfiX uses the tokenizer files and chat protocol from **DeepSeek-V4**. Its weight loader shares 18 consecutive lines with **StepFun’s Step-3.5**, byte for byte, including a variable neither program ever reads. The sliding-window attention dimensions match **Xiaomi MiMo-V2.5**. The expert matrices match **Zhipu GLM-4.5-Air** in size.
@@ -118,7 +118,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 432c19fbe64b30dfbbd27af6b2b95db71d7f4e55 \
+  --revision 0ac6ac19ef7ee68e5b7d07bc22025b3d3cca2ad4 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -202,6 +202,6 @@ Use **(Model Cracker Team, 2026)** in text. Add the table or page number when ci
   month       = dec,
   date        = {2026-12-20},
   langid      = {english},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/b62d9fc20d7d55757ee4219810f7f18f9a4ce528/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/3cf64f09b1be520779ef7a3dfa8062b794369bc8/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
 }
 ```
