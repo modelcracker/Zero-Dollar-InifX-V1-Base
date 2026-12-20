@@ -1,0 +1,291 @@
+{
+  "model": "Zero-Dollar-InifX-V1-Base",
+  "format": "materialized-safetensors",
+  "base_revision": "888c873d4eca81f28d0ef420aa2d96457c28b959",
+  "layout": "zero-based decoder layers, auxiliary next-token module excluded",
+  "route": "agreement",
+  "layers": 46,
+  "expanded_parameter_count": 211080244768,
+  "base_parameter_count": 106852251264,
+  "extra_dense_channels": 5879,
+  "original_experts_per_sparse_layer": 128,
+  "shared_experts_per_sparse_layer": 1,
+  "source_expert": "slot % 128",
+  "max_fraction_from_rank_8": 0.25,
+  "router_schedule": [
+    {
+      "layer": 1,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 2,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 3,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 4,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 5,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 6,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 7,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 8,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 9,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 10,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 11,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 12,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 13,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 14,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 15,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 16,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 17,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 18,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 19,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 20,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 21,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 22,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 23,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 24,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 25,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 26,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 27,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 28,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 29,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 30,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 31,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 32,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 33,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 34,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 35,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 36,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 37,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 38,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 39,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 4
+    },
+    {
+      "layer": 40,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 41,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 42,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 43,
+      "slots": 264,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 44,
+      "slots": 260,
+      "calls": 11,
+      "aux_router_rows": 0
+    },
+    {
+      "layer": 45,
+      "slots": 264,
+      "calls": 12,
+      "aux_router_rows": 4
+    }
+  ],
+  "runtime_sha256": {
+    "expansion.py": "f0e144fcf72d16d4c54477149b8ee14eb798034c865b09a7ccf183b6ec991d37",
+    "glm4_moe.py": "9086d16473988687e5f388d567926d4638367b0b1da16f053fbb8c58537506fd"
+  }
+}
