@@ -4,7 +4,7 @@
 
 **Expanded from GLM-4.5-Air-Base**　 / 　211.08B parameters　 / 　46 layers　 / 　0 new training steps
 
-**[Research report · 9-page PDF](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Read in Chinese](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/README.zh-CN.md)
+**[Research report · 9-page PDF](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Cite](#citation)　 · 　[Read in Chinese](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/README.zh-CN.md)
 
 ---
 
@@ -157,3 +157,27 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 Parameter counts include embeddings, the output head and router biases. They exclude the auxiliary multi-token prediction module. Model Cracker Team publishes this project independently of Z.ai and InfiX.
 
 **Contact**　[modelcracker2000@gmail.com](mailto:modelcracker2000@gmail.com)
+
+---
+
+## Citation
+
+> Model Cracker Team. (2026, December 20). *InfiX-V1-Base Is Not a Pretrained Model: $1 Million to Copy Four Open-Source Models, or $0 for Zero-Dollar-InifX-V1-Base* (Technical report, 9 pages).
+
+Use **(Model Cracker Team, 2026)** in text. Add the table or page number when citing a specific result.
+
+### BibTeX
+
+```bibtex
+@techreport{ModelCracker2026InfiX,
+  author      = {{Model Cracker Team}},
+  title       = {{InfiX-V1-Base Is Not a Pretrained Model: \$1 Million to Copy Four Open-Source Models, or \$0 for Zero-Dollar-InifX-V1-Base}},
+  institution = {Model Cracker Team},
+  type        = {Technical report},
+  year        = {2026},
+  month       = dec,
+  date        = {2026-12-20},
+  langid      = {english},
+  url         = {https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/7ada899d8875599be407f5b974518c67c515a47b/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf}
+}
+```

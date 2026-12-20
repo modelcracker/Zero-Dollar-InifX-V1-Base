@@ -4,7 +4,7 @@
 
 **智谱 GLM-4.5-Air-Base 扩容实验**　 / 　211.08B 参数　 / 　46 层　 / 　零追加训练
 
-**[研究报告 · PDF · 10 页](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base)
+**[研究报告 · PDF · 10 页](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base)
 
 ---
 
@@ -156,3 +156,27 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 参数量包含嵌入、输出头和路由偏置，不含辅助多词元预测模块。本项目由 Model Cracker 团队独立发布，与智谱及 InfiX 团队无隶属关系。
 
 **联系团队**　[modelcracker2000@gmail.com](mailto:modelcracker2000@gmail.com)
+
+---
+
+## 引用本报告
+
+> Model Cracker Team. 《InfiX-V1-Base 根本不是预训练模型：花 100 万美元照抄四家开源代码，不如看看 0 美元的 Zero-Dollar-InifX-V1-Base》[R/OL]. 2026 年 12 月 20 日，10 页。
+
+正文中可写作 **（Model Cracker Team，2026）**。引用具体数据时，请在括号内注明表号或页码。
+
+### BibTeX
+
+```bibtex
+@techreport{ModelCracker2026InfiXZH,
+  author      = {{Model Cracker Team}},
+  title       = {{InfiX-V1-Base 根本不是预训练模型：花 100 万美元照抄四家开源代码，不如看看 0 美元的 Zero-Dollar-InifX-V1-Base}},
+  institution = {Model Cracker Team},
+  type        = {技术报告},
+  year        = {2026},
+  month       = dec,
+  date        = {2026-12-20},
+  langid      = {chinese},
+  url         = {https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/7ada899d8875599be407f5b974518c67c515a47b/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
+}
+```

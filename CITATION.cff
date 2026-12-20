@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: For the analysis of InfiX-V1-Base and the Zero-Dollar experiment, please cite the technical report below.
+type: software
+title: Zero-Dollar-InifX-V1-Base
+authors:
+- name: Model Cracker Team
+repository-code: https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base
+url: https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base
+preferred-citation:
+  type: report
+  title: 'InfiX-V1-Base Is Not a Pretrained Model: $1 Million to Copy Four Open-Source Models, or $0 for Zero-Dollar-InifX-V1-Base'
+  authors:
+  - name: Model Cracker Team
+  institution:
+    name: Model Cracker Team
+  date-published: '2026-12-20'
+  year: 2026
+  month: 12
+  pages: 9
+  languages:
+  - en
+  url: https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/7ada899d8875599be407f5b974518c67c515a47b/InfiX-V1-Base-Is-Not-a-Pretrained-Model.pdf
