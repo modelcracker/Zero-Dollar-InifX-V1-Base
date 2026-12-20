@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-parser = argparse.ArgumentParser(description="Verify the Zero-Dollar-InifX-V1-Base release before starting SGLang.")
+parser = argparse.ArgumentParser(description="Verify the Zero-Dollar-V1-Base release before starting SGLang.")
 parser.add_argument("--sha256", action="store_true", help="Also hash all weight shards (about 422 GB of reads).")
 args = parser.parse_args()
 root = Path(__file__).absolute().parent
@@ -27,4 +27,4 @@ for name, info in manifest["files"].items():
 for name, digest in spec["runtime_sha256"].items():
     if hashlib.sha256((root / "runtime" / name).read_bytes()).hexdigest() != digest:
         raise SystemExit(f"Runtime digest mismatch: {name}")
-print("Zero-Dollar-InifX-V1-Base release OK. Checked runtime, metadata and 124 shard " + ("hashes." if args.sha256 else "sizes."))
+print("Zero-Dollar-V1-Base release OK. Checked runtime, metadata and 124 shard " + ("hashes." if args.sha256 else "sizes."))

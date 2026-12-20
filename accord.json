@@ -1,5 +1,5 @@
 {
-  "model": "Zero-Dollar-InifX-V1-Base",
+  "model": "Zero-Dollar-V1-Base",
   "format": "materialized-safetensors",
   "base_revision": "888c873d4eca81f28d0ef420aa2d96457c28b959",
   "layout": "zero-based decoder layers, auxiliary next-token module excluded",

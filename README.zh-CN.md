@@ -1,75 +1,92 @@
-<p align="center"><img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-InifX-V1-Base/main/ModelCracker-avatar.png" width="84" height="84" alt="Model Cracker"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="84" height="84" alt="Model Cracker"></p>
 
-<h1 align="center">Zero-Dollar-InifX-V1-Base</h1>
+<h1 align="center">Zero-Dollar-V1-Base</h1>
 
 **智谱 GLM-4.5-Air-Base 扩容实验**　 / 　211.08B 参数　 / 　46 层　 / 　零追加训练
 
-**[研究报告 · PDF · 10 页](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-InifX-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base)
+**[研究报告 · PDF · 16 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf)**　 · 　[Hugging Face 权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[推理指南](#推理指南)　 · 　[引用](#引用本报告)　 · 　[英文版](https://github.com/modelcracker/Zero-Dollar-V1-Base)
 
 ---
 
-## 一行从没用过的代码，怎么也跟着搬过来了？
+## 一个从未用过的变量，为什么会出现在两个模型里？
 
-[InfiX 的论文](https://arxiv.org/abs/2611.41324)给出两个醒目的数字。模型有 **2,096 亿**个参数，训练算力花了约 **100 万美元**。我们想知道，这笔钱究竟买来了多少新能力？
+**《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》**  
+Model Cracker Team · 2026 年 12 月
 
-从参数表里看不出答案。我们先把一句话送进模型，沿着它经过的程序一路往里查。最有意思的线索，出现在一行删掉也不影响结果的代码里。
+在阶跃的推理程序里，工程师给一份权重起了个新名字。下一行，程序却拿着旧名字去找它。翻完整个文件，这个新名字一次也没用上。
 
-### 01　先看一句话经过了谁的代码
+在 InfiX 的程序里，我们又看见了它。**新名字相同，没用上它的那一行也相同。再往两边看，连续 18 行，连注释和换行都一样。**
 
-| 处理环节 | 公开参照 | 两边究竟哪里相同 |
+[InfiX 技术报告](https://arxiv.org/abs/2611.41324)给出了约 100 万美元的训练算力成本。要看清这笔钱对应的技术成果，我们沿着一句话进入模型的路径，追到文件、代码和权重，再用一个公开基座做了对照实验。
+
+### 01　拆开 209.6B，哪些零件能对上？
+
+| 一句话经过的环节 | 公开参照 | 对照结果 |
 | :--- | :--- | :--- |
-| 把文字切成词元 | DeepSeek-V4 | 两份分词文件逐字节相同。127,741 条合并规则连顺序都相同，最后一条都是把“屋”和“檐”拼成“屋檐”。 |
-| 识别对话、工具和推理片段 | DeepSeek-V4 | 官方容器把 `infix_v1` 接入 V4 对话编码器。工具调用和推理解析都直接注册到 `DeepSeekV4Detector`。 |
-| 安排网络层 | 阶跃星辰 Step-3.5-Flash | 第 0 至 40 层，哪层只看附近、哪层看全文，逐层对得上。712 个张量名称里有 654 个相同，包括 `share_expert`。 |
-| 在局部窗口读取信息 | 小米 MiMo-V2.5 | 每个头的查询和键用 192 维，值只用 128 维。这个差别后来在装配时出了问题。 |
-| 让专家处理词元 | 智谱 GLM-4.5-Air | 每名路由专家都由三张矩阵组成，每张的两个维度是 4,096 和 1,408，合计 17,301,504 个参数。 |
+| 把文字切成词元 | DeepSeek-V4 | 两份分词文件逐字节相同。127,741 条合并规则顺序一致，最后一步都把“屋”和“檐”合成“屋檐”。 |
+| 识别对话和工具调用 | DeepSeek-V4 | 官方推理容器调用 V4 对话编码器，并把工具调用和推理解析接到 `DeepSeekV4Detector`。 |
+| 决定每层读附近还是读全文 | 阶跃 Step-3.5-Flash | 第 0 至 40 层逐层吻合。712 个权重名称中，654 个相同，连少了一个字母的 `share_expert` 也一致。 |
+| 读取局部窗口 | 小米 MiMo-V2.5-Base | 查询和键每头 192 维，值每头 128 维。滑窗层用 8 个键值头，全局层用 4 个。 |
+| 让专家加工每个词元 | 智谱 GLM-4.5-Air-Base | 单个专家由三张矩阵组成，两个维度为 4,096 和 1,408，共 17,301,504 个参数。 |
 
-最后两行能说明尺寸吻合。前两行则可以打开文件验算、顺着代码找到调用位置。**要判断一段程序是不是直接沿用了现成实现，最值得查的是那些本可以不一样的地方。**
+分词文件可以逐字节验，程序调用可以追到行号。最后两项对上的是规格。把这几类证据分开，就能看出哪一处可以直接说“沿用了现成代码”。
 
-### 02　再把所有人都会写的部分扣掉
+[查看六大家族分词文件对照图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig01_tokenizer_matrix.png)
 
-InfiX 和阶跃都用 SGLang。我们把同一版框架里的 **345 份模型实现**放在一起，每次比连续 8 行。InfiX 与 Step-3.5 对上的 383 行中，有 172 行也能在其他文件找到。去掉这些，还剩 **211 行只与 Step-3.5 匹配**。排第二的 MiMo-V2 只有 12 行。
+### 02　把公共代码扣掉，连多余的一步都留下了
 
-翻到报告图 2，最直观的一段就在那里。
+两家都用 SGLang，相同的框架自然会带来相同的代码。我们拿同一版本的 **345 个模型实现**作对照，每次比连续 8 行。InfiX 与阶跃重合的 383 行中，172 行在其他实现里也能找到。去掉这些，**还有 211 行只与阶跃相同**。排第二的 MiMo-V2 只有 12 行。
 
-| 权重加载时做的事 | Step-3.5 | InfiX |
-| :--- | :--- | :--- |
-| 给权重另起名字 `fake_weight_name` | 第 916 行 | 第 1162 行 |
-| 真正取权重时用哪个名字 | 旧名字 `name` | 旧名字 `name` |
-| 新名字在整份文件里又被读过几次 | **0 次** | **0 次** |
+![同一版本中 345 个模型实现的重合行数，以及两份加载代码中未被读取的变量](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig02_code_scan.png)
 
-两边像是给同一个抽屉贴了新标签，找东西时却都照着旧标签走。把前后文一起展开，**连续 18 行，注释、缩进、换行逐字节相同**。这就是报告判断这段加载代码沿用了阶跃实现的关键。连多余的一步都照搬了。
+回到开头。阶跃第 916 行、InfiX 第 1162 行都创建了 `fake_weight_name`。两边随后都用旧的 `name` 加载权重。**做同一件事，能解释两段代码为什么相似。连一件没做成的事都写得一样，才是这里最有力的复用证据。**
 
-接着发生的是真正的尺寸错误。首版参考代码把 128 维的值当成 192 维。拿 8 个头拼起来，值投影权重只有 **1,024 行**，程序却建了 **1,536 行**。30 个滑窗层各有两处尺寸冲突，共 **60 处**。从快照 `54f4a8d` 到 `56ab5be`，InfiX 修正了这处适配错误。
+装配时还留下了一组可以直接验算的错误。8 个头，每头存 128 个数，文件里就有 **1,024** 行。InfiX 首发程序按每头 192 个数预留了 **1,536** 行。连同输出投影，每个滑窗层错两处，30 层共 **60 处**。这个问题见于首发快照 `54f4a8d`，后续快照 `56ab5be` 已修正。
 
-### 03　程序能追到出处，训练经历怎么查？
+![注意力层序、权重命名、首发程序的投影尺寸与专家规格逐项对照](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig03_structure.png)
 
-[InfiX 的模型说明](https://huggingface.co/InfiX-ai/InfiX-V1-base)称基座未经指令微调。同一套词表可以预留一批特殊符号，供模型日后区分工具调用、推理和回答。**词表里留一个位置很容易。这个位置在模型内部是什么状态？**
+### 03　“基座”这个标签，还能从权重里查出什么？
 
-报告表 3 对照了同一个工具分隔符 `DSML`。它在 DeepSeek 的两款 V4 基座里都接近各自的低值基线。在 InfiX 的输入端，它的向量长度却达到自身低值基线的 **2,009 倍**。换到负责输出的一端，只有预留位置中位数的 **0.925 倍**。两个数的分母不同，前者也不代表出现过 2,009 次。
+[InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)将其描述为未经指令微调的基座。词典里预留了工具调用和推理标签，那么模型在读入和输出这些标签时，参数有什么特征？
 
-这留下了一个具体问题。训练中，哪些带有工具格式的文本，在什么阶段进入了模型？**公开代码足以确认复用。要认定初始权重的来源或指令微调的经历，还需要训练记录。**
+报告检查了输出层的 **1,280 个保留位置**。其中 1,278 行的向量长度落在中位数的 0.86 至 1.03 倍之间。突出的两个恰好是包住推理过程的起点与终点，`<think>` 为 **1.353 倍**，`</think>` 为 **1.303 倍**。
 
-### 04　我们把参数翻了一倍，为什么能省下全部追加训练？
+<p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig05_lmhead_distribution.png" width="590" alt="输出层中推理起止标签与其余保留位置的对照"></p>
 
-因为智谱已经把基座训练好了。我们保留 [GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base) 的全部 46 层，向 45 个专家层写入 **6,020 份专家副本**，并扩展首层的部分通道。参数量从 **106.85B** 变成 **211.08B**，新增梯度更新 **0 次**。原基座的预训练、工程、存储和推理都有成本。
+报告据此追问训练中使用了哪些带格式的推理文本。用同一算法看 DeepSeek-V4 Flash 和 Pro 两款基座，起始标签分别为 **1.595 倍**和 **1.470 倍**。向量长度能说明哪些位置特殊，单凭它无法区分预训练语料、蒸馏和指令微调。要判定训练阶段，还得看数据配方和训练记录。
 
-假设一名专家原来占 10% 的发言权。复制一份，各给 5%，两份提出相同意见，加起来还是原来的 10%。参数表多了一份，知识并没有随之翻倍。
+### 04　不追加训练，把智谱的 106.85B 扩到 211.08B
 
-真正能改变答案的是分权。每个词元保留原来的前八组。第八名稳稳领先时，副本分担原有份额。第八、第九名接近时，第八名最多拿出**自己份额的四分之一**，交给后面三到四组。每个专家层实际调用 11 或 12 个路由槽位，另有一名共享专家。[查看分权代码](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/runtime/expansion.py) · [逐层配置](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/accord.json)
+如果把一个占 10% 权重的专家复制一份，让两份各占 5%，参数变多了，它们合起来给出的答案却没变。**真正能改变答案的，是谁有机会参与计算。**
 
-| 评测范围 | InfiX 论文 | InfiX 本地 | 零美元版逐项最高 |
-| :--- | ---: | ---: | ---: |
-| HumanEval+ · 164 题 | 84.76 | 67.07 | **75.61** |
-| MBPP+ · 378 题 | 77.78 | 61.90 | **69.31** |
-| 事后选出的 12 项 · 67,426 条 | 85.70 | 81.92 | **80.85** |
-| 全部 23 项 · 141,109 条 | 80.59 | 79.31 | **74.18** |
+我们以已经预训练的[智谱 GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base)为起点，保留全部 46 层。在 45 个稀疏层里增加 6,020 个专家副本，得到 11,780 个路由专家槽位，并扩展了首个稠密层的部分通道。
 
-两个不同的路由版本，分别比本地 InfiX 多通过 **14 道**和 **28 道**代码题。把这两项和差距最小的十项挑出来，等权平均只差 **1.07 分**。把所有项目放回来，差距是 **5.13 分**。逐项最高分来自多次实验，固定路由的加载时扩容版均分为 **73.5196**。
+每个词元先选出前八名。第八名稳稳领先，就让副本平分已有份额。第八、第九名接近时，后面三到四位候选可以分到**第八名自身份额的最多四分之一**。每个稀疏层调用 11 或 12 个路由槽位，另有一个共享专家。[查看路由实现](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [查看逐层配置](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json)
 
-> **一百万美元买来了什么？** 在这套完整测试里，InfiX 确实领先。可要把这份领先归功于某项原创技术，就得把那项技术拿掉，在同样的数据和算力下再比一次。我们能把参数翻倍而不再训练，恰好说明了为什么不能拿最终的参数量给新增能力标价。
+**零美元指这次扩容没有追加训练，梯度更新为零。** 智谱已经完成了基座预训练。工程、存储和推理仍有成本。
 
-**评测说明**　报告按作者原件提供。逐题日志记录本地 InfiX 首轮均分 76.45，修正判分并为 3,609 条空输出在提示末尾补换行后为 79.31。这里按日志说明表 4 的重试操作。固定版每题提交一个答案，题集参与过开发。HellaSwag 比较候选续文的似然，三项选择题评测会在第 992 个词元检查是否需要提示收尾。下方服务不含这项评测规则。已核对落盘权重的层形状、分片重载和路由映射，未对落盘版另跑完整评测。
+### 同一版模型，哪几项赢了，整体差多远？
+
+| 评测 | InfiX 论文 | InfiX 本地复测 | Zero-Dollar-V1-Base | 相对本地 InfiX |
+| :--- | ---: | ---: | ---: | ---: |
+| HumanEval+ · 164 题 | 84.76 | 67.07 | **75.00** | **+7.93** |
+| MBPP+ · 378 题 | 77.78 | 61.90 | **68.25** | **+6.35** |
+| 选取的 12 项 · 67,426 条 | 85.70 | 81.92 | 80.18 | −1.74 |
+| 全部 23 项 · 141,109 条 | 80.59 | 79.31 | 73.52 | −5.79 |
+
+![两项代码测试、选取的十二项与全套二十三项成绩对比](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/e5650032b27f520b29b680bfde46389ec247b8bf/assets/zh/fig06_zero_dollar_vs_infix.png)
+
+**代码题上，模型多通过了 37 道。** HumanEval+ 是 123 对 110，MBPP+ 是 258 对 234。放回 23 项，InfiX 领先 5.79 分。前一个结果说明，已有基座在这两套题上就有很强的竞争力。后一个结果给出了这份对照的边界。单看最终参数量，无法把能力归功于某个新零件，也无法算出每一分领先花了多少钱。
+
+**读表说明**  
+12 项是在看过结果后选出的子集。表中各项沿用同一次 46 层全量复测，按基准等权平均。复测在加载时展开专家，公开的 422 GB 实体权重尚未另跑全套。InfiX 本地成绩已包含判分修正和首答空白修复。两项代码测试的生成上限均为 512 个词元，InfiX 有 60 道触及上限。论文列取自原作者，复测条件与原论文可能不同。
+
+<details>
+<summary>原版报告的数字复核说明</summary>
+
+分词器的新增词元列表有 1,283 条，其中 3 条沿用已有编号，实际新增 1,280 个位置。按 InfiX 的 1,280 行输入向量长度中位数复算，表 3 和图 4 中的 User、EOT 约为 3,137 倍和 2,740 倍，原稿写作 3,075 倍和 2,750 倍。图 4b 三款 DeepSeek 的参照值实际取第 5 百分位，与方法部分写的中位数不同。以上不影响评测分数。
+
+</details>
 
 ---
 
@@ -81,7 +98,7 @@ InfiX 和阶跃都用 SGLang。我们把同一版框架里的 **345 份模型实
 
 | 用途 | 准备工作 |
 | :--- | :--- |
-| 下载与校验 | Python 3、`hf` 命令行工具。124 个 BF16 权重分片共 422.16 GB。磁盘需留出超过 422.19 GB 的可用空间，镜像和缓存另计。 |
+| 下载与校验 | Python 3、`hf` 命令行工具。124 个 BF16 权重分片共 422.16 GB。磁盘需留出超过 423 GB 的可用空间，镜像和缓存另计。 |
 | 路径一 · SGLang | Linux 单机，参考配置为 8 张 H800。安装 NVIDIA 驱动、Docker、NVIDIA Container Toolkit、Bash 和 curl。启动脚本使用指定镜像，主机无需另装 SGLang。 |
 | 路径二 · Transformers | 支持 BF16 的 PyTorch 环境、`transformers==4.57.6`、Accelerate 和 Safetensors。除权重外，显存和内存还要容纳激活及上下文缓存。 |
 
@@ -91,19 +108,19 @@ InfiX 和阶跃都用 SGLang。我们把同一版框架里的 **345 份模型实
 
 ```bash
 python3 -m pip install -U huggingface_hub
-model_dir="$(mktemp -d ../Zero-Dollar-InifX-V1-Base-weights.XXXXXXXX)" &&
-hf download modelcracker/Zero-Dollar-InifX-V1-Base \
-  --revision 94f137810643fa489bdb27b6c74bdacff6dba74e \
+model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
+hf download modelcracker/Zero-Dollar-V1-Base \
+  --revision 8cb0006bc297e24056ddef54ad8c97cd0ee67a6e \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
 ```
 
-看到 `Zero-Dollar-InifX-V1-Base release OK` 表示索引、124 个分片的大小和清单中的小文件校验通过。要逐字节校验全部权重，执行 `python3 verify.py --sha256`，会读取约 422 GB。
+看到 `Zero-Dollar-V1-Base release OK` 表示索引、124 个分片的大小和清单中的小文件校验通过。要逐字节校验全部权重，执行 `python3 verify.py --sha256`，会读取约 422 GB。
 
 ### 路径一　启动 SGLang 服务
 
-先审阅[启动脚本](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/serve.sh)和[定制路由](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/runtime/expansion.py)。脚本会重新校验文件，并在首次启动时拉取固定版本的容器镜像。
+先审阅[启动脚本](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/serve.sh)和[定制路由](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py)。脚本会重新校验文件，并在首次启动时拉取固定版本的容器镜像。
 
 ```bash
 bash serve.sh
@@ -118,14 +135,14 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:30000/health
 ```bash
 curl -sS http://127.0.0.1:30000/v1/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"Zero-Dollar-InifX-V1-Base","prompt":"法国的首都是","max_tokens":12,"temperature":0}'
+  -d '{"model":"Zero-Dollar-V1-Base","prompt":"法国的首都是","max_tokens":12,"temperature":0}'
 ```
 
 返回结果中 `choices[0].text` 是新增文字。服务只映射到本机端口 30000。脚本采用 BF16、张量并行 8、专家并行 4，上下文上限为 8,192 个词元，同时运行的请求上限为 64。
 
 ### 路径二　在 Python 中直接续写
 
-在与显卡驱动匹配的 PyTorch 环境中安装依赖。请先阅读[模型实现](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/modeling_accord.py)。`trust_remote_code=True` 会执行模型包内的定制代码，用来还原各层不同的专家数量和调用规则。
+在与显卡驱动匹配的 PyTorch 环境中安装依赖。请先阅读[模型实现](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/modeling_accord.py)。`trust_remote_code=True` 会执行模型包内的定制代码，用来还原各层不同的专家数量和调用规则。
 
 ```bash
 python3 -m pip install 'transformers==4.57.6' accelerate safetensors
@@ -150,8 +167,8 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 
 | 部分 | 适用许可 | 来源 |
 | :--- | :--- | :--- |
-| 基座权重、扩容权重与原创扩容代码 | [MIT](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/LICENSE) | [智谱 GLM-4.5-Air-Base 固定版本](https://huggingface.co/zai-org/GLM-4.5-Air-Base/tree/888c873d4eca81f28d0ef420aa2d96457c28b959)，由 Model Cracker 团队扩容 |
-| [推理适配文件](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/runtime/glm4_moe.py) | [Apache-2.0](https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/main/LICENSE-SGLang) | [SGLang 团队的上游实现](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/glm4_moe.py) |
+| 基座权重、扩容权重与原创扩容代码 | [MIT](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/LICENSE) | [智谱 GLM-4.5-Air-Base 固定版本](https://huggingface.co/zai-org/GLM-4.5-Air-Base/tree/888c873d4eca81f28d0ef420aa2d96457c28b959)，由 Model Cracker 团队扩容 |
+| [推理适配文件](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/glm4_moe.py) | [Apache-2.0](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/LICENSE-SGLang) | [SGLang 团队的上游实现](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/glm4_moe.py) |
 
 参数量包含嵌入、输出头和路由偏置，不含辅助多词元预测模块。本项目由 Model Cracker 团队独立发布，与智谱及 InfiX 团队无隶属关系。
 
@@ -161,7 +178,7 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 
 ## 引用本报告
 
-> Model Cracker Team. 《InfiX-V1-Base 根本不是预训练模型：花 100 万美元照抄四家开源代码，不如看看 0 美元的 Zero-Dollar-InifX-V1-Base》[R/OL]. 2026 年 12 月 20 日，10 页。
+> Model Cracker Team. 《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》[R/OL]. 2026 年 12 月 20 日，16 页。
 
 正文中可写作 **（Model Cracker Team，2026）**。引用具体数据时，请在括号内注明表号或页码。
 
@@ -170,13 +187,13 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 ```bibtex
 @techreport{ModelCracker2026InfiXZH,
   author      = {{Model Cracker Team}},
-  title       = {{InfiX-V1-Base 根本不是预训练模型：花 100 万美元照抄四家开源代码，不如看看 0 美元的 Zero-Dollar-InifX-V1-Base}},
+  title       = {{InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座}},
   institution = {Model Cracker Team},
   type        = {技术报告},
   year        = {2026},
   month       = dec,
   date        = {2026-12-20},
   langid      = {chinese},
-  url         = {https://github.com/modelcracker/Zero-Dollar-InifX-V1-Base/blob/7ada899d8875599be407f5b974518c67c515a47b/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/e5650032b27f520b29b680bfde46389ec247b8bf/InfiX-V1-Base%E6%A0%B9%E6%9C%AC%E4%B8%8D%E6%98%AF%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B.pdf}
 }
 ```

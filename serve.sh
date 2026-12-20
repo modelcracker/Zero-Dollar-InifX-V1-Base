@@ -13,7 +13,7 @@ exec docker run --rm --gpus all --shm-size=64g \
   -e HF_HUB_OFFLINE=1 \
   "$image" /opt/sglang/bin/sglang serve \
     --model-path /accord/weights --model-impl sglang --trust-remote-code \
-    --served-model-name Zero-Dollar-InifX-V1-Base --host 0.0.0.0 --port 30000 \
+    --served-model-name Zero-Dollar-V1-Base --host 0.0.0.0 --port 30000 \
     --tp-size 8 --ep-size 4 --dtype bfloat16 --moe-runner-backend triton \
     --disable-shared-experts-fusion --mem-fraction-static 0.88 \
     --disable-prefill-cuda-graph --disable-decode-cuda-graph \

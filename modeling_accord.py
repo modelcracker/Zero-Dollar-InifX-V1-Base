@@ -1,4 +1,4 @@
-"""Zero-Dollar-InifX-V1-Base inference for Transformers 4.57.6."""
+"""Zero-Dollar-V1-Base inference for Transformers 4.57.6."""
 
 import copy
 
