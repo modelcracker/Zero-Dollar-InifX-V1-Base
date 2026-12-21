@@ -2,105 +2,122 @@
 
 <p align="center"><a href="https://github.com/modelcracker/Zero-Dollar-V1-Base">en</a>　<a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">研究网站</a>　<a href="https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf">论文 PDF</a>　<a href="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base">模型权重</a>　<a href="#推理指南">推理</a>　<a href="#引用本报告">引用</a></p>
 
+**100 万美元，从零训出一个 209B 的一线基座。** [InfiX 团队](https://infix.io/news/infix-v1-launch)说，凭这笔训练算力预算，InfiX-V1-Base 的平均分超过了 DeepSeek-V4-Flash-Base 和小米 MiMo-V2.5-Base。
 
-拆开一个 209B 的大模型，最先让我们停下来的，是一行对运行结果毫无贡献的代码。
+拆开公开文件，我们认出了四家。DeepSeek 的分词词典，一个字节没变。阶跃星辰的加载代码，连没用的那一行也留着。注意力的尺寸对上了小米，专家的尺寸对上了智谱。可这些零件拼到一起，**首发的 Transformers 程序连自己的权重都读不进来。**
 
-它出现在两个地方。一次在阶跃 Step-3.5 的第 916 行，一次在 InfiX 的第 1162 行。往上数四行，再往下数十三行，**18 行代码，逐字节相同。**
+更值得追问的是“基座”这两个字。同样 128 道题，换个问法和判分方式，InfiX 从落后 11 道变成领先 29 道。一个模型有多会答题，和它有多熟悉考法，榜单分得开吗？
 
-顺着这条线索，我们找到了 DeepSeek 的分词文件、阶跃的推理代码，以及和小米、智谱对得上的设计规格。最后，我们把智谱的现成基座扩到 211B，做了一次对照实验。
+我们最后做了一件最直接的事。拿智谱已经训好的基座，重组专家，**追加训练 0 美元**。得到的 **Zero-Dollar-V1-Base** 在两套代码题上比 InfiX 净多通过 37 道。事后选出的 12 项平均只差 1.74 分，全部 23 项则由 InfiX 领先 5.79 分。
 
-> [InfiX 团队](https://infix.io/news/infix-v1-launch)公布的训练算力成本约 **100 万美元**。我们的 Zero-Dollar-V1-Base 追加训练 **0 美元**，在本地两套代码题里多通过 **37 道**。算上全部 23 项，InfiX 平均领先 **5.79 分**。
+**本仓库**　[逐层配置](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json) · [路由实现](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [完整权重，422.16 GB](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/tree/main)
 
-## 1. 把 SGLang 的通用代码扣掉，还剩多少？
+## 一　抄来的零件 · 四家开源，拼成一个
 
-加载模型时，程序要先找到每一块权重。阶跃的程序给其中一块起了个新名字，叫 `fake_weight_name`。结果，查表用的是另一个名字，刚起的这个名字再也没用过。
+“屋檐”两个字，能看出多少东西？
 
-翻到 InfiX 官方推理程序第 1162 行，**同一个名字，同一次多余的操作。**
+翻到 InfiX 和 DeepSeek 分词表的最后一条合并规则，两边都把“屋”和“檐”拼成“屋檐”，编号 127999。阶跃的最后一个词也是“屋檐”。单看这两个字，谁也认不出来。
 
-两家都用 SGLang，共用框架，代码当然会像。于是我们做了个减法。
+再把整本词典摊开。**127,741 条合并规则，条条同序。** 6,367,146 字节的分词文件，连同旁边 801 字节的配置文件，逐字节比对，和 DeepSeek-V4 两款基座完全一致。
 
-拿 InfiX 的推理代码，按连续 8 行一组，和同版本 SGLang 里的 **345 个实现文件**逐一比较。与阶跃 Step-3.5 重合的 383 行，减去其他实现也有的 172 行，还剩 **211 行只与阶跃重合**。按同一标准，排第二的 MiMo-V2 只有 12 行。题图中，金色标出这 211 行。
+从词典再往前走一步。把用户和模型的几轮对话编排好，送进模型，InfiX 用的是谁的程序？看官方推理镜像里的这一行改动。
 
-把阶跃第 912 行和 InfiX 第 1158 行对齐，再往下读。**整整 18 行，连空格和换行都一样。** 那个用不上的变量，正好在第五行。
+```diff
+- if spec == "dsv4":
++ if spec in ("dsv4", "infix_v1"):
+```
 
-[阶跃原代码第 912–929 行](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [报告图 2，第 6 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [345 个文件的逐行比对数据](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data)
+把 `infix_v1` 加进条件，启用对话适配时就能直接调用 DeepSeek-V4 的编码器。镜像里还有两处注册，分别把工具调用和推理标记交给 V4 的解析器。
 
-## 2. 拆开 InfiX 的 209B，四家模型各能对上什么？
-
-再看一个中文词，**屋檐**。
-
-模型读到“屋檐”时，可以一次读完，也可以拆成两个字。InfiX 和 DeepSeek-V4 连决定这件事的最后一条规则都一样。翻到第 127,741 条，两边都把“屋”和“檐”合并，给出同一个编号 127999。
-
-比这更有说服力的是，把两个模型的整本词典拿来逐字节比较，**6,367,146 个字节，一个都没变。** 旁边那份 801 字节的配置文件也完全相同。DeepSeek-V4 的 Flash 和 Pro 两款基座都能对上。
-
-| 对照模型 | 在 InfiX-V1-Base 里看到了什么 |
+| 公开模型 | 在 InfiX 中找到了什么 |
 | :--- | :--- |
-| **DeepSeek-V4** | 两份分词文件完全相同。启用对话适配时，官方推理镜像还调用了 V4 的对话编码器、工具调用和推理标记解析器。 |
-| **阶跃 Step-3.5-Flash** | 除了推理代码，前 41 层读全文还是读局部的次序也完全一样。712 个权重名称对上了 654 个，包括少了一个 `d` 的 `share_expert`。 |
+| **DeepSeek-V4 Flash 和 Pro** | 分词文件逐字节相同，对话服务直接调用 V4 的代码。 |
+| **阶跃 Step-3.5-Flash** | 前 41 层在哪些位置读全文、哪些位置只看附近 512 个词元，顺序完全一致。每个稀疏层都有 288 个路由专家和 1 个共享专家。 |
 | **小米 MiMo-V2.5-Base** | 局部注意力里，查询和键每头 192 维，值每头 128 维。局部层用 8 个键值头，全局层用 4 个。 |
-| **智谱 GLM-4.5-Air-Base** | 单个专家都由三张矩阵组成，两个维度同为 4,096 和 1,408，每个专家都有 17,301,504 个参数。 |
+| **智谱 GLM-4.5-Air-Base** | 在 7 个家族的 35 个模型中，只有它对上了单个专家三张矩阵的尺寸。两个维度为 4,096 和 1,408，每个专家 17,301,504 个参数。 |
 
-**前两家可以追到文件和代码，后两家可以对上设计尺寸。** 两张矩阵尺寸相同，里面填的数可以完全不同。
+[分词文件对照图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/0e8ef896a9f5c3cddf2111db99a5f6cd1a65f2c4/assets/zh/fig01_tokenizer_matrix.png) · [报告表 1](https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf#page=3) · [InfiX 分词文件](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/tokenizer.json) · [DeepSeek 对照文件](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base/blob/8855555deef230a27a21a8d6f294b7b7497759b6/tokenizer.json)
 
-[分词文件逐项对照](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig01_tokenizer_matrix.png) · [InfiX 配置](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/tokenizer_config.json) · [DeepSeek-V4 Flash 对照文件](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base/blob/8855555deef230a27a21a8d6f294b7b7497759b6/tokenizer_config.json)
+同一套程序可以拿来训练全新的权重，同样大的矩阵也可以填入完全不同的数字。要看代码究竟沿用了多少，先看最没理由雷同的地方。
 
-### 首发版为什么读不进自己的权重？
+## 二　拼成的四不像 · 死变量、错别字、60 处报错
 
-看表里小米那一行。192 和 128 这两个数。如果程序只认其中一个，会怎样？
+阶跃的加载程序给一块权重起了个新名字 `fake_weight_name`，查找权重却用另一个名字 `actual_param_name`。刚起的名字就这么废了。**到了 InfiX，连这一步都原样保留。**
 
-在 InfiX 的一个局部注意力层里，8 个头各存 128 行数据，文件里一共 **1,024 行**。首发的 Transformers 程序却按每头 192 行去读，要找 **1,536 行**。
+![两段权重加载代码逐行对照，第五行都给一个从未读取的变量赋值](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/main/loader-comparison.png)
 
-同样的错误还波及输出投影。30 层，每层两处，合计 **60 处尺寸不匹配**。问题出在首发版 `54f4a8d` 的加载代码。后续版本[把两种宽度分开处理](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/modeling_infix_v1.py#L222)，修正了这个问题。
+阶跃第 912–929 行，正好对应 InfiX 第 1158–1175 行。**连续 18 行，连空格和换行都一样。** 看图中第五行，两边给同一个没用过的变量起了同一个名字。
 
-![InfiX-V1-Base 与阶跃、小米、智谱的结构对照，包括前 41 层的注意力次序和首发加载错误](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/db0cc98d13e8ef5f24aae81ddb46edb1872474f8/assets/zh/fig03_structure.png)
+两家都用 SGLang，会不会只是框架自带？我们拿同一版本的 345 个实现文件逐一比对，只统计连续至少 8 行的重合。InfiX 有 383 行和阶跃相同，扣掉其他实现也有的 172 行，**还剩 211 行只和阶跃相同**。排第二的小米 MiMo-V2 只有 12 行。
 
-## 3. 同一本词典，为什么有些词的权重差这么多？
+[阶跃原代码](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [逐文件比对数据](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data)
 
-[InfiX 的模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)写明，Base 版没有做过指令微调，也没有聊天模板。我们的报告对它的训练经历提出了质疑。
+程序之外，权重文件也留下了线索。InfiX 的 712 个权重名称里，654 个能和阶跃逐字对上。比如“共享专家”，常见写法是 `shared_expert`，两家偏偏都少了个 `d`，写成 `share_expert`。
 
-词典里有工具调用标记 `|DSML|`，这很容易解释。复制分词文件，标记就跟着过来了。**但复制一本词典，带不走模型读到这个词时使用的那一行权重。**
+**真正让首发版加载失败的，是另一处细节。** 回看小米那一行，192 和 128 各有各的用处。首发版 Transformers 程序（`54f4a8d`）混用了这两个数。文件里有 8 × 128 = 1,024 行，它却要读 8 × 192 = 1,536 行。输出投影也受影响。30 层，每层两处，合计 **60 处尺寸不匹配**。[后续版本已经修正](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/modeling_infix_v1.py#L222)。
 
-我们量了这行权重向量的长度，再和 InfiX 自己 1,280 个保留位置的中位数比较。结果约为 **2,009 倍**。在两款 DeepSeek-V4 基座里，同一标记都接近各自的参考值。InfiX 的参考值很小，这个倍数不能换算成见过多少次工具调用。
+![四个模型的层序、注意力宽度、专家尺寸与首发加载错误](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/0e8ef896a9f5c3cddf2111db99a5f6cd1a65f2c4/assets/zh/fig03_structure.png)
 
-再把方向倒过来，看模型写出哪些词。在 InfiX 的 1,280 个保留位置中，输出向量最长的两个词是 `<think>` 和 `</think>`。但两款 DeepSeek 基座的起始标签也很突出。把这当成指令微调的判据，连对照组都会中招。
+## 三　“冒充的基座”？同样 128 道题，换种考法谁领先？
 
-**值得追问的是，哪些训练文本让工具标记留下了这样的痕迹？** 公开的参数能把问题缩小到具体的词。要确定数据来源、训练阶段，或是否曾删除模板，还需要相应的数据和版本记录。
+到这里，我们知道了谁的程序在读权重。要问模型自己读过什么，还得回到第一节那本词典。
 
-[输入端与输出端的权重对照，见报告表 3 及图 4、图 5](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf)
+词典里有工具调用标记 `｜DSML｜`，复制文件就能得到。**可模型读到这个标记时用的那一行数字，存放在权重里。**
 
-## 4. 100 万美元的 InfiX，遇上 0 美元追加训练的智谱基座
+**读入。** 在 DeepSeek-V4 的两款基座里，这个标记的向量长度落在保留词中很低的位置，到了 DeepSeek-V4.1-Flash，明显升高。InfiX 里同一行长约 0.873，而它自己 1,280 个保留位置的中位数只有 0.000434。相差约 **2,009 倍**。这个倍数反映它在模型内部有多突出，不能换算成训练中出现的次数。
 
-[InfiX 团队](https://infix.io/news/infix-v1-launch)公布的训练算力成本约为 **100 万美元**。我们换了个问法。如果手头已经有一个训练好的模型，把它扩到跟 InfiX 差不多大，一步也不再训练，它能答对多少题？
+**写出。** 再看模型预测下一个词时用的权重。1,280 个保留位置里，向量长度高出中位数 30% 以上的恰好两个，`<think>` 和 `</think>`。DeepSeek 的基座里，起始标记也很突出。光凭一个标记给模型定性，很容易误判。
 
-我们选了[智谱 GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base)，保留全部 46 层，把 106.85B 扩到 211.08B，得到 **Zero-Dollar-V1-Base**。
+**把题交给模型。** 我们用同一批 WinoGrande 新题和同样三道例题，考了两次。一次把例题写成完整句子，正式题分别填入两个候选词，看哪种填法让后半句更自然（按后续词元的平均对数概率打分）。另一次把例题和考题都写成选择题，让模型直接写 A 或 B。
 
-把一个占 10% 的专家一分为二，改成各占 5%，答案不会变。我们改的是最后一个名额的分法。第八名明显领先，照常选。第九名紧追不舍，就从第八名自己的份额里最多拿出四分之一，分给后面三到四位候选。每读一个词元，重新决定一次。
+| 同一批 128 题 | InfiX 答对 | 早期 42 层智谱对照答对 | InfiX 净胜 |
+| :--- | ---: | ---: | ---: |
+| 比较填词后的句子 | 97 | 108 | −11 道 |
+| 要求直接写 A 或 B | 114 | 85 | +29 道 |
 
-扩容后，45 个稀疏层多了 6,020 个专家副本。每层每次调用 11 或 12 个路由槽位，另有一个共享专家。
+**从落后 11 道到领先 29 道，胜负翻了过来。** 题目和权重都没变。换了示例格式和判分方式，InfiX 多答对 17 道，对照少答对 23 道。这组实验用的是早期 42 层版。
 
-**新增梯度更新 0 步。** 智谱已经完成了基座预训练，扩容工程、存储和推理照常花钱。
+**那张空白的聊天模板呢？** [InfiX 模型卡](https://huggingface.co/InfiX-ai/InfiX-V1-base)写着未经指令微调，发布时也没附聊天模板。翻到[原论文第 5.1.2 节](https://arxiv.org/pdf/2611.41324v3#page=18)，作者明确写到，中期训练数据包含一连串工具调用及其返回结果。一个基座完全可以没有聊天模板，却早已见过工具怎样被调用。仅凭公开文件，无法确定它曾删过模板或做过指令微调。
 
-[查看专家如何分权](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [查看各层配置](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json)
+为什么这件事关系到那 100 万美元？[原论文表 4](https://arxiv.org/pdf/2611.41324v3#page=25)的 23 项里，有 10 项先示范怎样一步步推理，再让模型作答。作者把基准均分和训练算力代入公式，拟合出[约为第二名 8 倍的单位算力智能](https://arxiv.org/pdf/2611.41324v3#page=26)。
 
-### 两套代码题，多过 37 道。放回 23 项，谁领先？
+**如果换一种考法就能换一个赢家，这个“8 倍”对考法有多敏感？** 128 道题揭示了这个问题。要量出它对全榜的影响，还得在那 10 项上分别做对照。
 
-HumanEval+ 共 164 题，Zero-Dollar 通过 123 题，InfiX 通过 110 题。MBPP+ 共 378 题，双方分别通过 258 题和 234 题。**两次领先，合起来净多 37 道。**
+[输入权重对照](https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf#page=7) · [输出权重分布](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/0e8ef896a9f5c3cddf2111db99a5f6cd1a65f2c4/assets/zh/fig05_lmhead_distribution.png) · [同题实验](https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf#page=9)
 
-| 评测 | InfiX 论文 | InfiX 实测 | Zero-Dollar 实测 | 实测分差 |
+## 四　0 美元的模型 · 代码反超，核心基准紧咬
+
+回到四家模型里的最后一家。智谱的专家和 InfiX 的专家一样大。那就直接拿[智谱已经训好的 GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base)，把它扩到 211B，在第一次梯度更新前停下。
+
+复制一个专家，把原本 10% 的发言权拆成两份 5%，算出来的结果不会变。**真正能改变答案的，是让原本排在门外的专家也有机会发言。**
+
+我们保留全部 46 层，给 45 个稀疏层增加 6,020 份专家副本。每读一个词元，路由器重新排一次名。第八名稳稳领先，原来的分配照旧。第九名紧追，第八名就从自己的份额里最多让出四分之一，分给紧随其后的三到四位候选。
+
+**这就是 Zero-Dollar-V1-Base，106.85B 扩到 211.08B，追加训练 0 步。** 智谱已完成原始预训练，工程、存储和推理照常花钱。[路由实现](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [逐层配置](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json)
+
+### 把论文分数和同题实测分开看
+
+第一列分数来自 InfiX 论文。最后一列只算本地同题的分差，正数代表 Zero-Dollar 领先。
+
+| 评测 | InfiX 论文 | InfiX 本地 | Zero-Dollar 本地 | 本地分差 |
 | :--- | ---: | ---: | ---: | ---: |
 | HumanEval+ | 84.76 | 67.07 | **75.00** | **+7.93** |
 | MBPP+ | 77.78 | 61.90 | **68.25** | **+6.35** |
-| 事后选取的 12 项 | 85.70 | 81.92 | 80.18 | −1.74 |
+| TriviaQA | 84.48 | 85.69 | 84.99 | −0.70 |
+| GPQA-Diamond | 60.61 | 48.48 | 39.90 | −8.59 |
+| 事后选出的 12 项 | 85.70 | 81.92 | 80.18 | −1.74 |
 | 全部 23 项 | 80.59 | **79.31** | 73.52 | **−5.79** |
 
-分差按本地同题的 Zero-Dollar 减 InfiX 计算。两项代码成绩都低于 [InfiX 原论文](https://arxiv.org/abs/2611.41324)公布的分数。全套 141,109 条按 23 项等权平均，**InfiX 领先 5.79 分**。
+**先看两套代码题。** HumanEval+ 共 164 道，Zero-Dollar 通过 123 道，InfiX 通过 110 道。MBPP+ 共 378 道，分别通过 258 道和 234 道。多过 13 道，再多过 24 道，合计 **37 道**。两项都超过了我们实测的 InfiX，均低于它的论文分数。
 
-[查看逐项成绩与区间图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig06_zero_dollar_vs_infix.png) · [查看报告表 4，第 10 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [InfiX 原论文表 4](https://arxiv.org/pdf/2611.41324v3#page=25)
+**再把范围放大。** 事后选出的 12 项覆盖 67,426 条，双方只差 1.74 分。把中文考试、高难度推理和数学等项目也算进来，完整 23 项共 141,109 条，差距拉到 5.79 分。
 
-> **我们能追到哪一步？** 阶跃的第 916 行，到了 InfiX 的第 1162 行。两份文件里，这个变量一次都没派上用场。推理代码的复用，证据精确到一行。至于一百万美元让模型多学会了什么，得拿训练前后的模型做同题对照。
+![论文图 6，12 项中 InfiX 公布成绩、双方本地实测及其分差](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/0e8ef896a9f5c3cddf2111db99a5f6cd1a65f2c4/assets/zh/fig06_zero_dollar_vs_infix.png)
+
+> **100 万美元到底买到了什么？** InfiX 在整套评测上有实实在在的优势，尤其是中文考试和高难度推理。可如果任务是写出能通过测试的短函数，我们会先拿现成的智谱基座重组专家。两套完整代码题，追加训练一分钱没花，已经多过了 37 道。
 
 **评测口径**  
-12 项共 67,426 条，是在看过结果后选出的子集。表中各项沿用同一次 46 层全量复测，按基准等权平均。复测在加载时展开专家，公开的 422 GB 实体权重尚未另跑全套。InfiX 本地成绩已包含判分修正和首答空白修复。两项代码测试的生成上限均为 512 个词元，InfiX 有 60 道触及上限。论文列取自原作者，复测条件与原论文可能不同。
+每项基准权重相同。Zero-Dollar 各项都取自同一次 46 层全量复测，加载时展开专家。公开的 422 GB 实体权重尚未另跑全套。InfiX 本地分数包含判分和首答空白修复。两项代码测试生成上限同为 512 个词元，InfiX 有 60 道触及上限。论文列取自[作者表 4](https://arxiv.org/pdf/2611.41324v3#page=25)，12 项均分由我们重算。
 
 <details>
 <summary>报告复核说明 · 代码与数字</summary>
@@ -200,8 +217,6 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
 ---
 
 ## 引用本报告
-
-**模型名称**　如果你搜的是“InfiniX V1 209B”，这份报告研究的模型在官方仓库写作 [InfiX-ai/InfiX-V1-base](https://huggingface.co/InfiX-ai/InfiX-V1-base)。Zero-Dollar-V1-Base 是我们用智谱基座做的独立对照。
 
 > Model Cracker Team. 《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》[R/OL]. 2026 年 12 月 20 日，16 页。
 
