@@ -2,7 +2,7 @@
 
 [en](https://github.com/modelcracker/Zero-Dollar-V1-Base) · [研究网站](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html) · [中文论文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [模型权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [推理](#推理指南) · [引用](#引用本报告)
 
-# InfiX-V1-Base 和阶跃，连没用的那行代码都一样
+# InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座
 
 拆开一个 209B 的大模型，最先让我们停下来的，是一行对运行结果毫无贡献的代码。
 
@@ -12,7 +12,7 @@
 
 > [InfiX 团队](https://infix.io/news/infix-v1-launch)公布的训练算力成本约 **100 万美元**。我们的 Zero-Dollar-V1-Base 追加训练 **0 美元**，在本地两套代码题里多通过 **37 道**。算上全部 23 项，InfiX 平均领先 **5.79 分**。
 
-**Model Cracker Team** · [《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · 2026 年 12 月 20 日
+**Model Cracker Team** · [论文全文（PDF）](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · 2026 年 12 月 20 日
 
 ## 1. 把 SGLang 的通用代码扣掉，还剩多少？
 
@@ -136,7 +136,7 @@ HumanEval+ 共 164 题，Zero-Dollar 通过 123 题，InfiX 通过 110 题。MBP
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision c7a48d78432bdf156cbdbafcd34f10be959f6772 \
+  --revision 8551575fa7bec9414bc72751e35e5c9bbd7a7a77 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py

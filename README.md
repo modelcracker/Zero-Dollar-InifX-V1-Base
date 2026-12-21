@@ -2,7 +2,7 @@
 
 [中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md) · [Research site](https://modelcracker.github.io/Zero-Dollar-V1-Base/) · [Paper](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [Run](#inference-guide) · [Cite](#citation)
 
-# InfiX-V1-Base and Step-3.5 share 18 lines of code. Even the one nobody uses.
+# InfiX-V1-Base: Copied, Botched, Disguised
 
 One of the most revealing lines in a 209B model does nothing useful.
 
@@ -12,7 +12,7 @@ We followed the trail from StepFun’s code to DeepSeek’s tokenizer, then comp
 
 > [InfiX reports](https://infix.io/news/infix-v1-launch) about **&#36;1 million** in training compute. With **&#36;0 in additional training**, Zero-Dollar-V1-Base passed **37 more coding tasks** in our local comparison. Across all 23 benchmarks, InfiX led by **5.79 points**.
 
-**Model Cracker Team** · [InfiX-V1-Base: Copied, Botched, Disguised](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · December 20, 2026
+**Model Cracker Team** · [Full report (PDF)](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · December 20, 2026
 
 ## 1. Why do both loaders keep a name they never use?
 
@@ -132,7 +132,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision c7a48d78432bdf156cbdbafcd34f10be959f6772 \
+  --revision 8551575fa7bec9414bc72751e35e5c9bbd7a7a77 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
