@@ -1,8 +1,7 @@
-<img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="34" height="34" alt="Model Cracker" align="left">
+# [![InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座](https://modelcracker.github.io/Zero-Dollar-V1-Base/report-cover-zh.png)](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html)
 
-[en](https://github.com/modelcracker/Zero-Dollar-V1-Base) · [研究网站](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html) · [中文论文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [模型权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [推理](#推理指南) · [引用](#引用本报告)
+<p align="center"><a href="https://github.com/modelcracker/Zero-Dollar-V1-Base">en</a>　<a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">研究网站</a>　<a href="https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf">论文 PDF</a>　<a href="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base">模型权重</a>　<a href="#推理指南">推理</a>　<a href="#引用本报告">引用</a></p>
 
-# InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座
 
 拆开一个 209B 的大模型，最先让我们停下来的，是一行对运行结果毫无贡献的代码。
 
@@ -12,8 +11,6 @@
 
 > [InfiX 团队](https://infix.io/news/infix-v1-launch)公布的训练算力成本约 **100 万美元**。我们的 Zero-Dollar-V1-Base 追加训练 **0 美元**，在本地两套代码题里多通过 **37 道**。算上全部 23 项，InfiX 平均领先 **5.79 分**。
 
-**Model Cracker Team** · [论文全文（PDF）](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · 2026 年 12 月 20 日
-
 ## 1. 把 SGLang 的通用代码扣掉，还剩多少？
 
 加载模型时，程序要先找到每一块权重。阶跃的程序给其中一块起了个新名字，叫 `fake_weight_name`。结果，查表用的是另一个名字，刚起的这个名字再也没用过。
@@ -22,7 +19,7 @@
 
 两家都用 SGLang，共用框架，代码当然会像。于是我们做了个减法。
 
-拿 InfiX 的推理代码，按连续 8 行一组，和同版本 SGLang 里的 **345 个实现文件**逐一比较。与阶跃 Step-3.5 重合的 383 行，减去其他实现也有的 172 行，还剩 **211 行只与阶跃重合**。按同一标准，排第二的 MiMo-V2 只有 12 行。
+拿 InfiX 的推理代码，按连续 8 行一组，和同版本 SGLang 里的 **345 个实现文件**逐一比较。与阶跃 Step-3.5 重合的 383 行，减去其他实现也有的 172 行，还剩 **211 行只与阶跃重合**。按同一标准，排第二的 MiMo-V2 只有 12 行。题图中，金色标出这 211 行。
 
 把阶跃第 912 行和 InfiX 第 1158 行对齐，再往下读。**整整 18 行，连空格和换行都一样。** 那个用不上的变量，正好在第五行。
 
@@ -136,7 +133,7 @@ HumanEval+ 共 164 题，Zero-Dollar 通过 123 题，InfiX 通过 110 题。MBP
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 8551575fa7bec9414bc72751e35e5c9bbd7a7a77 \
+  --revision a406747d80808164fddb8e115caf205702efb323 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py

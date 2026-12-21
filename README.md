@@ -1,8 +1,7 @@
-<img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="34" height="34" alt="Model Cracker" align="left">
+# [![InfiX-V1-Base: Copied, Botched, Disguised](https://modelcracker.github.io/Zero-Dollar-V1-Base/report-cover-en.png)](https://modelcracker.github.io/Zero-Dollar-V1-Base/)
 
-[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md) · [Research site](https://modelcracker.github.io/Zero-Dollar-V1-Base/) · [Paper](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [Run](#inference-guide) · [Cite](#citation)
+<p align="center"><a href="https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md">中文</a>　<a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">Research site</a>　<a href="https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf">Paper PDF</a>　<a href="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base">Weights</a>　<a href="#inference-guide">Run</a>　<a href="#citation">Cite</a></p>
 
-# InfiX-V1-Base: Copied, Botched, Disguised
 
 One of the most revealing lines in a 209B model does nothing useful.
 
@@ -12,8 +11,6 @@ We followed the trail from StepFun’s code to DeepSeek’s tokenizer, then comp
 
 > [InfiX reports](https://infix.io/news/infix-v1-launch) about **&#36;1 million** in training compute. With **&#36;0 in additional training**, Zero-Dollar-V1-Base passed **37 more coding tasks** in our local comparison. Across all 23 benchmarks, InfiX led by **5.79 points**.
 
-**Model Cracker Team** · [Full report (PDF)](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · December 20, 2026
-
 ## 1. Why do both loaders keep a name they never use?
 
 When a model loads, its software has to find each weight by name. At line 916 of StepFun’s Step-3.5 implementation, the loader gives a weight a new name, `fake_weight_name`. It looks up the weight under a different name. It never reads the one it just made.
@@ -22,7 +19,7 @@ At line 1162 of the InfiX loader, **the same unused name turns up in exactly the
 
 Both teams use SGLang. How much of that overlap would we find in any other implementation built on the same framework?
 
-We compared the InfiX loader and the rest of its model implementation with **345 Python files** from the same SGLang revision, eight consecutive lines at a time. Of the 383 InfiX lines that matched Step-3.5, 172 also matched other files. That left **211 lines that matched Step-3.5 alone**. The runner-up, MiMo-V2, had 12.
+We compared the InfiX loader and the rest of its model implementation with **345 Python files** from the same SGLang revision, eight consecutive lines at a time. Of the 383 InfiX lines that matched Step-3.5, 172 also matched other files. That left **211 lines that matched Step-3.5 alone**. The runner-up, MiMo-V2, had 12. The cover marks these 211 lines in gold.
 
 One block starts at line 912 in Step-3.5 and line 1158 in InfiX. **All 18 lines match byte for byte**, down to the spaces and line breaks. The unused variable appears on line five.
 
@@ -132,7 +129,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 8551575fa7bec9414bc72751e35e5c9bbd7a7a77 \
+  --revision a406747d80808164fddb8e115caf205702efb323 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
