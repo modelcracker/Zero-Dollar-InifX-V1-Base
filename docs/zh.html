@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfiX-V1-Base 与 Step-3.5 的代码重合度有多高？345 个文件及逐行数据</title>
+<meta name="description" content="把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。">
+<meta name="author" content="Model Cracker Team">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">
+<link rel="alternate" hreflang="en" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<link rel="alternate" hreflang="zh-Hans" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<meta property="og:url" content="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">
+<meta property="og:site_name" content="Model Cracker">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="article">
+<meta property="og:title" content="InfiX-V1-Base 与 Step-3.5 的代码重合度有多高？345 个文件及逐行数据">
+<meta property="og:description" content="把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base 与阶跃，连没用的那行代码都一样","inLanguage":"zh-Hans","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base 与 345 个 SGLang 文件的代码比对","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
+<style>
+:root{--ink:#1c232e;--rule:#d5d9d8;--red:#a03220;--muted:#525e68;--canvas:#fcfbf8}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--canvas);color:var(--ink);font:17px/1.67 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+main,header,footer{width:min(94%,940px);margin:auto;padding:0 15px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:21px;border-bottom:1px solid var(--ink)}
+footer{margin-top:34px;padding-block:23px 50px;border-top:2px solid var(--ink);color:var(--muted);font-size:.85rem}
+a{color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
+header a,footer a,.nav a{white-space:nowrap}
+header b{font-size:.83rem;text-transform:uppercase;letter-spacing:.13em}
+b i{display:inline-block;vertical-align:-1px;width:11px;height:11px;margin-right:9px;background:var(--red);transform:rotate(45deg)}
+h1,h2{font-family:Georgia,"Songti SC",STSong,serif;line-height:1.15;text-wrap:balance;letter-spacing:-.028em;margin:.28em 0 .42em}
+h1{font-size:clamp(2rem,5.1vw,3.9rem);max-width:910px}
+h2{font-size:clamp(1.58rem,3.2vw,2.15rem);margin:0 0 15px}
+:lang(zh-Hans) h1,:lang(zh-Hans) h2{line-height:1.32}
+.eyebrow,small{color:var(--red);letter-spacing:.1em;font-weight:650;font-size:.79rem;text-transform:uppercase}
+.eyebrow{margin:34px 0 8px}
+.lede{font-size:clamp(1.08rem,2vw,1.32rem);line-height:1.55;margin:0 0 15px;max-width:820px}
+.nav{margin:18px 0 27px;display:flex;gap:10px 24px;flex-wrap:wrap;font-weight:600;font-size:.93rem}
+section{padding:27px 0 16px;border-top:1px solid var(--rule)}
+p{margin:8px 0 16px;max-width:820px}
+.note,figcaption{font-size:.9rem;color:var(--muted);line-height:1.6}
+figure{margin:25px 0 18px;border:1px solid var(--rule);background:white;padding:clamp(13px,3vw,24px)}
+figcaption{margin-top:12px}
+table{width:100%;font-size:1rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:650;font-size:.86rem;line-height:1.4}
+td:first-child{font-weight:600}
+.highlight td{color:var(--red);font-weight:680;background:#faf2ee}
+.track{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.track span{position:relative;height:9px;flex:auto;background:#f1efeb}
+.track span:before{content:"";position:absolute;inset:0 auto 0 0;background:var(--red);width:var(--v)}
+.track b{min-width:2rem}
+code{font: .88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.plate{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.plate div{border-left:3px solid var(--red);padding:7px 15px 9px;background:#f1f0ec}
+.plate b,.plate code{display:block}
+.refs{font-size:.95rem;padding-left:1.3em;margin-bottom:0}
+.refs li{margin-bottom:9px}
+@media(max-width:600px){body{font-size:16px}main,footer,header{width:100%;padding-inline:17px}header{padding-block:15px}th,td{padding:9px 4px;font-size:.8rem}th{font-size:.74rem;overflow-wrap:anywhere}figure{margin-inline:-5px;padding-inline:12px}.track span{display:none}.plate{grid-template-columns:1fr}.nav{gap:8px 16px}h1{font-size:clamp(1.7rem,7.1vw,2.3rem)}}
+</style>
+</head>
+<body>
+<header><b><i></i>Model Cracker</b><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/" lang="en">en</a></header>
+<main>
+<article>
+<div class="eyebrow">独立研究 · 2026 年 12 月 21 日</div>
+<h1>InfiX-V1-Base 与阶跃，连没用的那行代码都一样</h1>
+<p class="lede">把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。</p>
+<nav class="nav"><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf">中文报告 PDF</a><a href="#data">比较结果</a><a href="matches.csv" download>345 份比对结果 ↓</a><a href="lines.csv" download>逐行记录 ↓</a></nav>
+<section><h2>从一个用不上的变量说起</h2>
+<p>把两份加载权重的程序放在一起，找到下面两行。两边都给一个权重起了新名字，又都用另一个名字查表。新起的名字再没用过。</p>
+<div class="plate"><div><small>InfiX-V1-Base</small><b>第 1162 行</b><code>fake_weight_name</code></div><div><small>Step-3.5</small><b>第 916 行</b><code>fake_weight_name</code></div></div>
+<p>往上看四行，再往下看十三行。InfiX 第 1158–1175 行与<a href="https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929">阶跃第 912–929 行</a>连续 18 行逐字节一致。实际查表用的是 <code>actual_param_name</code>。两处都没有读取 <code>fake_weight_name</code>。</p>
+</section><section><h2>把“连续 8 行”改成 16 行，结论会变吗？</h2>
+<p>都用同一套框架，自然会有雷同。我们将目标文件和同版 SGLang 目录下的 345 个 Python 文件逐一对照。比较连续 8 行时，383 行匹配阶跃，其中 172 行还匹配其他文件。扣掉这部分，剩下 211 行。</p>
+<figure id="data"><table><thead><tr><th>连续行数</th><th>匹配阶跃</th><th>仅匹配阶跃</th><th>其余单文件最高</th></tr></thead><tbody><tr><td>5</td><td>484</td><td><div class="track"><span style="--v:66.8%" aria-hidden="true"></span><b>141</b></div></td><td>7</td></tr><tr class="highlight"><td>8</td><td>383</td><td><div class="track"><span style="--v:100.0%" aria-hidden="true"></span><b>211</b></div></td><td>12</td></tr><tr><td>12</td><td>256</td><td><div class="track"><span style="--v:87.2%" aria-hidden="true"></span><b>184</b></div></td><td>1</td></tr><tr><td>16</td><td>184</td><td><div class="track"><span style="--v:61.6%" aria-hidden="true"></span><b>130</b></div></td><td>1</td></tr></tbody></table><figcaption>每行统计的是被匹配片段覆盖的 InfiX 代码行数，重叠只计一次。“仅匹配”按本次收集的 345 个文件计算。最后一列取其余 344 个文件中，独有匹配行数的最大值。</figcaption></figure>
+<p>四种长度下，独有匹配行数最多的都是 <code>step3p5.py</code>。窗口拉长时，一些通用片段不再命中，所以独有行数可能先上升再下降。</p>
+<p class="note">复核方法见报告图 2。目标取自 <code>infixmodels/sglang:infix-v1</code> 镜像第 75 层的 <code>infix_v1.py</code>。上游版本为 <code>e96e9675</code>。从第 77 行开始匹配，统计时排除空行和整行注释，共 975 个可计行。逐行数据覆盖 8 行窗口，四组汇总见文件表。</p>
+<p><strong>这些结果能把两套推理实现的重合定位到具体行。要确定模型用过谁的训练权重，还得另外查证。</strong></p></section>
+<section><h2>InfiX 原论文和本地评测怎么对照？</h2>
+<p><a href="https://arxiv.org/pdf/2611.41324v3#page=25">原论文第 25 页表 4</a>列出 InfiX-V1-Base 在 HumanEval+ 和 MBPP+ 上的分数，分别为 84.76 和 77.78。本地复测得到 67.07 和 61.90。我们的 GLM 扩容对照 Zero-Dollar-V1-Base 得到 75.00 和 68.25，在同一批题上合计多通过 37 道。全套 23 项等权平均，InfiX 以 79.31 对 73.52 领先。</p>
+<p class="note">两项代码测试上限均为 512 个词元，InfiX 有 60 次触顶。本地 InfiX 分数包含判分修正和首答空白补答。对照为加载时扩容的 46 层模型，基于智谱已预训练的 GLM-4.5-Air-Base，追加训练为零。两项本地比较与原论文的评测条件有别。报告中的 12 项子集为事后筛选。</p></section>
+<section><h2>原论文与独立报告</h2><ol class="refs"><li>InfiX AI 等，<a href="https://arxiv.org/abs/2611.41324v3">InfiX-V1 技术报告，arXiv:2611.41324v3</a> · <a href="https://huggingface.co/InfiX-ai/InfiX-V1-base">原模型卡</a> · <a href="https://huggingface.co/papers/2611.41324">引用此论文的模型</a></li><li>Model Cracker Team，<a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf">《InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座》</a>，2026 年 12 月 20 日，图 2、表 4。</li></ol></section>
+</article>
+</main>
+<footer><strong>Model Cracker Team</strong><a href="https://github.com/modelcracker/Zero-Dollar-V1-Base">GitHub</a><a href="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base">Hugging Face</a><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/" lang="en">en</a></footer>
+</body>
+</html>

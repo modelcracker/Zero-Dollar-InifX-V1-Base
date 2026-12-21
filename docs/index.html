@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfiX-V1-Base and Step-3.5 code overlap across 345 SGLang files</title>
+<meta name="description" content="We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.">
+<meta name="author" content="Model Cracker Team">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<link rel="alternate" hreflang="en" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<link rel="alternate" hreflang="zh-Hans" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<meta property="og:url" content="https://modelcracker.github.io/Zero-Dollar-V1-Base/">
+<meta property="og:site_name" content="Model Cracker">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="article">
+<meta property="og:title" content="InfiX-V1-Base and Step-3.5 code overlap across 345 SGLang files">
+<meta property="og:description" content="We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base and Step-3.5 share even the line they never use","inLanguage":"en","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base code matches across 345 SGLang files","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/#data","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
+<style>
+:root{--ink:#1c232e;--rule:#d5d9d8;--red:#a03220;--muted:#525e68;--canvas:#fcfbf8}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--canvas);color:var(--ink);font:17px/1.67 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+main,header,footer{width:min(94%,940px);margin:auto;padding:0 15px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:21px;border-bottom:1px solid var(--ink)}
+footer{margin-top:34px;padding-block:23px 50px;border-top:2px solid var(--ink);color:var(--muted);font-size:.85rem}
+a{color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
+header a,footer a,.nav a{white-space:nowrap}
+header b{font-size:.83rem;text-transform:uppercase;letter-spacing:.13em}
+b i{display:inline-block;vertical-align:-1px;width:11px;height:11px;margin-right:9px;background:var(--red);transform:rotate(45deg)}
+h1,h2{font-family:Georgia,"Songti SC",STSong,serif;line-height:1.15;text-wrap:balance;letter-spacing:-.028em;margin:.28em 0 .42em}
+h1{font-size:clamp(2rem,5.1vw,3.9rem);max-width:910px}
+h2{font-size:clamp(1.58rem,3.2vw,2.15rem);margin:0 0 15px}
+:lang(zh-Hans) h1,:lang(zh-Hans) h2{line-height:1.32}
+.eyebrow,small{color:var(--red);letter-spacing:.1em;font-weight:650;font-size:.79rem;text-transform:uppercase}
+.eyebrow{margin:34px 0 8px}
+.lede{font-size:clamp(1.08rem,2vw,1.32rem);line-height:1.55;margin:0 0 15px;max-width:820px}
+.nav{margin:18px 0 27px;display:flex;gap:10px 24px;flex-wrap:wrap;font-weight:600;font-size:.93rem}
+section{padding:27px 0 16px;border-top:1px solid var(--rule)}
+p{margin:8px 0 16px;max-width:820px}
+.note,figcaption{font-size:.9rem;color:var(--muted);line-height:1.6}
+figure{margin:25px 0 18px;border:1px solid var(--rule);background:white;padding:clamp(13px,3vw,24px)}
+figcaption{margin-top:12px}
+table{width:100%;font-size:1rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:650;font-size:.86rem;line-height:1.4}
+td:first-child{font-weight:600}
+.highlight td{color:var(--red);font-weight:680;background:#faf2ee}
+.track{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.track span{position:relative;height:9px;flex:auto;background:#f1efeb}
+.track span:before{content:"";position:absolute;inset:0 auto 0 0;background:var(--red);width:var(--v)}
+.track b{min-width:2rem}
+code{font: .88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.plate{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.plate div{border-left:3px solid var(--red);padding:7px 15px 9px;background:#f1f0ec}
+.plate b,.plate code{display:block}
+.refs{font-size:.95rem;padding-left:1.3em;margin-bottom:0}
+.refs li{margin-bottom:9px}
+@media(max-width:600px){body{font-size:16px}main,footer,header{width:100%;padding-inline:17px}header{padding-block:15px}th,td{padding:9px 4px;font-size:.8rem}th{font-size:.74rem;overflow-wrap:anywhere}figure{margin-inline:-5px;padding-inline:12px}.track span{display:none}.plate{grid-template-columns:1fr}.nav{gap:8px 16px}h1{font-size:clamp(1.7rem,7.1vw,2.3rem)}}
+</style>
+</head>
+<body>
+<header><b><i></i>Model Cracker</b><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html" lang="zh-Hans">中文</a></header>
+<main>
+<article>
+<div class="eyebrow">Independent analysis · 21 December 2026</div>
+<h1>InfiX-V1-Base and Step-3.5 share even the line they never use</h1>
+<p class="lede">We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.</p>
+<nav class="nav"><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf">Report PDF</a><a href="#data">Results</a><a href="matches.csv" download>File comparison ↓</a><a href="lines.csv" download>Line data ↓</a></nav>
+<section><h2>A name that never gets used</h2>
+<p>Both loaders give a weight a new name, look it up under a different name and never use the first one again.</p>
+<div class="plate"><div><small>InfiX-V1-Base</small><b>Line 1162</b><code>fake_weight_name</code></div><div><small>Step-3.5</small><b>Line 916</b><code>fake_weight_name</code></div></div>
+<p>Include the four lines above and the thirteen below. InfiX lines 1158–1175 match <a href="https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929">Step lines 912–929</a> byte for byte. The dictionary lookup uses <code>actual_param_name</code>. Neither loader reads <code>fake_weight_name</code>.</p>
+</section><section><h2>What happens if we double the match length?</h2>
+<p>Both loaders use SGLang, so they should share some code. We compared the InfiX implementation with 345 Python files from the same SGLang revision. At eight lines per window, 383 lines matched Step. Of those, 172 also matched other files, leaving 211 exclusive to Step.</p>
+<figure id="data"><table><thead><tr><th>Window<br>in lines</th><th>Step matches</th><th>Step only</th><th>Best other file<br>exclusive</th></tr></thead><tbody><tr><td>5</td><td>484</td><td><div class="track"><span style="--v:66.8%" aria-hidden="true"></span><b>141</b></div></td><td>7</td></tr><tr class="highlight"><td>8</td><td>383</td><td><div class="track"><span style="--v:100.0%" aria-hidden="true"></span><b>211</b></div></td><td>12</td></tr><tr><td>12</td><td>256</td><td><div class="track"><span style="--v:87.2%" aria-hidden="true"></span><b>184</b></div></td><td>1</td></tr><tr><td>16</td><td>184</td><td><div class="track"><span style="--v:61.6%" aria-hidden="true"></span><b>130</b></div></td><td>1</td></tr></tbody></table><figcaption>Counts refer to distinct eligible InfiX lines covered by a match. “Step only” excludes lines also matched by another file in this sample. The last column gives the highest exclusive count among the other 344 files.</figcaption></figure>
+<p><code>step3p5.py</code> led at all four lengths. Longer windows can filter out shared boilerplate, so the exclusive count can rise before it falls.</p>
+<p class="note">See Figure 2 of our report. We used <code>infix_v1.py</code> from layer 75 of <code>infixmodels/sglang:infix-v1</code> and SGLang revision <code>e96e9675</code>. Windows start at line 77 or later. After excluding blank and comment-only lines from counts, 975 lines qualified. Line-level data cover eight-line windows. The file summary covers all four lengths.</p>
+<p><strong>These results locate shared inference code. They cannot identify the weights used to initialize training.</strong></p></section>
+<section><h2>How do the benchmark results compare?</h2>
+<p><a href="https://arxiv.org/pdf/2611.41324v3#page=25">Table 4 on page 25 of the original paper</a> reports 84.76 on HumanEval+ and 77.78 on MBPP+ for InfiX-V1-Base. We measured 67.07 and 61.90 locally. Our expanded GLM, Zero-Dollar-V1-Base, scored 75.00 and 68.25, passing 37 more tasks on the same two sets. Across all 23 benchmarks, weighted equally, InfiX led 79.31 to 73.52.</p>
+<p class="note">Both coding sets allowed 512 generated tokens. InfiX hit the limit 60 times. Local InfiX results include scoring fixes and retries for empty first responses. We expanded the 46-layer GLM-4.5-Air-Base at load time with zero additional training. Local settings differ from the original paper. We chose the 12-benchmark subset in the report after evaluation.</p></section>
+<section><h2>Original paper and independent report</h2><ol class="refs"><li>InfiX AI et al., <a href="https://arxiv.org/abs/2611.41324v3">InfiX-V1: New Progressive Training Paradigm towards Cost-Efficient Frontier Intelligence</a>, arXiv:2611.41324v3. <a href="https://huggingface.co/InfiX-ai/InfiX-V1-base">Model card</a> · <a href="https://huggingface.co/papers/2611.41324">Models citing the paper</a></li><li>Model Cracker Team, <a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf">InfiX-V1-Base: Copied, Botched, Disguised</a>, December 20, 2026, Figure 2 and Table 4.</li></ol></section>
+</article>
+</main>
+<footer><strong>Model Cracker Team</strong><a href="https://github.com/modelcracker/Zero-Dollar-V1-Base">GitHub</a><a href="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base">Hugging Face</a><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html" lang="zh-Hans">中文</a></footer>
+</body>
+</html>
