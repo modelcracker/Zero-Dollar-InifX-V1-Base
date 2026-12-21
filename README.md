@@ -1,96 +1,110 @@
-<p align="center"><img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="84" height="84" alt="Model Cracker"></p>
+<img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="34" height="34" alt="Model Cracker" align="left">
 
-<h1 align="center">Zero-Dollar-V1-Base</h1>
+[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md) · [Paper](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [Run](#inference-guide) · [Cite](#citation)
 
-## InfiX-V1-Base: Copied, Botched, Disguised
+# InfiX-V1-Base and Step-3.5 share 18 lines of code. Even the one nobody uses.
 
-**[Research report · 18-page PDF](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)**　 · 　[Hugging Face weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base)　 · 　[Run the model](#inference-guide)　 · 　[Cite](#citation)　 · 　[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md)
+One of the most revealing lines in a 209B model does nothing useful.
 
-> **“In reality, it was copied.”**  
-> — Model Cracker Team, executive summary
+It appears at line 916 in StepFun’s loader and line 1162 in the InfiX loader. Include the four lines above it and the thirteen below. **Every byte in that block matches.**
 
-**How did parts from four models end up in one 209B base?** InfiX uses the tokenizer files and chat protocol from **DeepSeek-V4**. Its weight loader shares 18 consecutive lines with **StepFun’s Step-3.5**, byte for byte, including a variable neither program ever reads. The sliding-window attention dimensions match **Xiaomi MiMo-V2.5**. The expert matrices match **Zhipu GLM-4.5-Air** in size.
+We followed the trail from StepFun’s code to DeepSeek’s tokenizer, then compared the architecture with Xiaomi’s MiMo and Z.ai’s GLM. Finally, we expanded a pretrained GLM to 211B parameters to see what it could do without further training.
 
-**The first release stumbled over its own weights.** In the sliding-window layers, the checkpoint stored 128 values per head. The Transformers code expected 192. Across 30 local layers, that left **60 shape mismatches**. A later release fixed them.
+> [InfiX reports](https://infix.io/news/infix-v1-launch) about **&#36;1 million** in training compute. With **&#36;0 in additional training**, Zero-Dollar-V1-Base passed **37 more coding tasks** in our local comparison. Across all 23 benchmarks, InfiX led by **5.79 points**.
 
-**What does “Disguised” mean?** The report alleges that InfiX mixed post-training data into pretraining to raise benchmark scores, then removed the chat template before release. We examine that claim through an **801-byte** configuration file and the weights used to read and write tool calls and reasoning tags.
+**Model Cracker Team** · [InfiX-V1-Base: Copied, Botched, Disguised](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · December 20, 2026
 
-**A million-dollar model beaten on code by a zero-dollar one?** [InfiX reports](https://arxiv.org/abs/2611.41324) about **&#36;1 million** in training compute. We expanded Zhipu’s pretrained GLM base to 211B with **&#36;0 in additional training**. In local tests, Zero-Dollar-V1-Base passed 13 more tasks on HumanEval+ (**+7.93 points**) and 24 more on MBPP+ (**+6.35 points**).
+## 1. Why do both loaders keep a name they never use?
 
----
+When a model loads, its software has to find each weight by name. At line 916 of StepFun’s Step-3.5 implementation, the loader gives a weight a new name, `fake_weight_name`. It looks up the weight under a different name. It never reads the one it just made.
 
-### 01　Copied? Four component comparisons
+At line 1162 of the InfiX loader, **the same unused name turns up in exactly the same place**.
 
-| What the model does | Public reference | What matches |
-| :--- | :--- | :--- |
-| Split a sentence into tokens | DeepSeek-V4 | Two files match byte for byte. All 127,741 merge rules are in the same order, ending with the same Chinese word for eaves. |
-| Parse messages and tool calls | DeepSeek-V4 | The official container calls the V4 chat encoder and registers both tool and reasoning parsers with `DeepSeekV4Detector`. |
-| Choose between local and global attention | Step-3.5-Flash | Every choice matches across layers 0–40. Of 712 tensor names, 654 match, including the unusual spelling `share_expert`. |
-| Read a local window | Xiaomi MiMo-V2.5-Base | Queries and keys have 192 dimensions per head, values 128. Local layers have eight key/value heads and global layers four. |
-| Process a token with experts | Z.ai GLM-4.5-Air-Base | Each expert contains three matrices with dimensions 4,096 and 1,408, for exactly 17,301,504 parameters. |
+Both teams use SGLang. How much of that overlap would we find in any other implementation built on the same framework?
 
-You can compare the files byte for byte and trace each call to a line of code. The last two rows tell us which parts have the same dimensions. That distinction matters when tracing what was reused.
+We compared the InfiX loader and the rest of its model implementation with **345 Python files** from the same SGLang revision, eight consecutive lines at a time. Of the 383 InfiX lines that matched Step-3.5, 172 also matched other files. That left **211 lines that matched Step-3.5 alone**. The runner-up, MiMo-V2, had 12.
 
-[Compare tokenizer files across model releases](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig01_tokenizer_matrix.png)
+One block starts at line 912 in Step-3.5 and line 1158 in InfiX. **All 18 lines match byte for byte**, down to the spaces and line breaks. The unused variable appears on line five.
 
-### 02　Botched assembly. One unused variable and 60 mismatches
+[Read lines 912–929 in Step-3.5](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [Figure 2, page 6](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)
 
-Both projects use SGLang. To account for code shared across the framework, we compared windows of eight consecutive lines across **345 model implementations** from one revision. InfiX shared 383 lines with Step. Other implementations also contained 172 of those lines. **That left 211 lines matching Step alone.** The runner-up, MiMo-V2, had 12.
+## 2. Where do the parts of InfiX-V1-Base come from?
 
-![Line matches across 345 implementations and the unused variable in both loaders](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig02_code_scan.png)
+Take the Chinese word 屋檐, “eaves.” A model can read it as a single unit or as two characters. The last rule in the InfiX tokenizer, rule 127,741, joins 屋 and 檐 and assigns the result ID 127999. DeepSeek-V4 ends with the very same rule.
 
-In the 18-line match, Step creates `fake_weight_name` on line 916 and InfiX on line 1162. Both loaders then use the old `name`. A shared task explains why two programs might take similar steps. **An identical step that serves no purpose makes the case for code reuse much stronger.**
+We compared the entire tokenizer file. **All 6,367,146 bytes match.** So do all 801 bytes of its companion configuration file. Both DeepSeek-V4 base releases, Flash and Pro, match InfiX on both files.
 
-The initial InfiX release also had a separate integration error in its Transformers code. Eight heads storing 128 values each require **1,024** rows. The loader expected 192 values per head, or **1,536** rows. Counting the output projection, two shapes disagreed in each of 30 local layers. That makes **60 mismatches** in the initial snapshot `54f4a8d`. The later snapshot `56ab5be` corrected them.
+| Model | What matches in InfiX-V1-Base |
+| :--- | :--- |
+| **DeepSeek-V4** | Two identical tokenizer files. When configured for chat, the official serving image uses the V4 chat encoder and V4 parsers for tool calls and reasoning tags. |
+| **StepFun Step-3.5-Flash** | In addition to the code match, the first 41 layers follow the same sequence of local and full attention. Of 712 weight names, 654 match, including the spelling `share_expert` without the usual final `d` in `shared`. |
+| **Xiaomi MiMo-V2.5-Base** | In local attention, queries and keys have 192 dimensions per head and values have 128. Local layers use eight key/value heads and full-attention layers use four. |
+| **Z.ai GLM-4.5-Air-Base** | Each expert has three matrices with dimensions of 4,096 and 1,408, for a total of 17,301,504 parameters per expert. |
 
-![Layer order, weight names, the original shape mismatches and expert dimensions](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig03_structure.png)
+The first two comparisons identify matching files and code. The other two identify design choices. Two matrices of the same size can hold entirely different numbers.
 
-### 03　Disguised as a base model? Start with 801 bytes.
+[Tokenizer comparison](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig01_tokenizer_matrix.png) · [InfiX configuration](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/tokenizer_config.json) · [DeepSeek-V4 Flash configuration](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base/blob/8855555deef230a27a21a8d6f294b7b7497759b6/tokenizer_config.json)
 
-[The InfiX model card](https://huggingface.co/InfiX-ai/InfiX-V1-base) says the model received no instruction tuning. Section 4 of the report disputes that account.
+### Why did the first release fail to load its own weights?
 
-**Where did the empty template come from?** A chat template tells software how to mark the end of a user’s message and the start of an assistant’s reply. InfiX shipped without a usable chat template. The report also records an important detail about the file that carries this setting. All **801 bytes** of `tokenizer_config.json` match the corresponding files in the DeepSeek-V4 Flash and Pro base releases.
+The 192 and 128 in the Xiaomi row matter here. A local attention layer stores 128 rows per value head. With eight heads, the file contains **1,024 rows**. The original InfiX Transformers loader expected 192 rows per head, or **1,536 rows**.
 
-That comparison establishes what shipped. To establish that someone deliberately removed a template, we would need an earlier version that contained one or a record of the change.
+The same assumption affected the output projection. Two mismatches across each of 30 local layers made **60 shape mismatches** in the initial release, `54f4a8d`. A [later revision](https://huggingface.co/InfiX-ai/InfiX-V1-base/blob/56ab5beef8262ce33f74102531ecabdea1ae3fb2/modeling_infix_v1.py#L222) handled the widths separately and fixed the issue.
 
-**Does a tool marker in the vocabulary tell us how the model was trained?** Copying a tokenizer brings along markers such as `|DSML|`. The report goes one step further and examines the weights used to read that marker. In Table 3, its input vector measures about **2,009 times** the median length of InfiX’s own reserved rows. In both DeepSeek-V4 base checkpoints it sits near each model’s reference level. The denominators differ. These ratios cannot tell us how often each model saw a token.
+![InfiX-V1-Base, Step-3.5, MiMo and GLM compared across attention layers, weight names, projection shapes and expert sizes](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/db0cc98d13e8ef5f24aae81ddb46edb1872474f8/assets/en/fig03_structure.png)
 
-**What about the tokens the model writes?** Across 1,280 reserved output rows in InfiX, the two most prominent tokens mark the start and end of a reasoning trace, `<think>` and `</think>`.
+## 3. What can the weights tell us about instruction tuning?
 
-<p align="center"><img src="https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig05_lmhead_distribution.png" width="590" alt="Output row lengths for reasoning markers and other reserved tokens"></p>
+The [InfiX model card](https://huggingface.co/InfiX-ai/InfiX-V1-base) says the base model received no instruction tuning and ships without a chat template. Our report questions what training the model received. The distinction comes down to what travels with a tokenizer.
 
-A useful control is to divide the opening tag’s row length by each model’s own median for reserved rows. The result is **1.353** for InfiX, **1.595** for DeepSeek-V4 Flash Base and **1.470** for Pro Base. Both base models show the same pattern. Identifying the training stage responsible would require data and records from pretraining, distillation or instruction tuning.
+Copy a tokenizer and you get the tool marker `|DSML|` for free. **You do not get the row of weights the model uses to read that marker.**
 
-**Code reuse can be traced to a line number. The starting checkpoint, a deliberate deletion and the motive behind it each require separate evidence.**
+We measured the length of that row’s vector. In InfiX it was about **2,009 times** the median across its 1,280 reserved positions. In both DeepSeek-V4 base releases, the same marker sat close to each model’s own reference level. The InfiX reference is unusually small. The ratio cannot tell us how many tool calls the model saw.
 
-### 04　From 106.85B to 211.08B with zero additional training
+On the output side, the two largest vectors among those positions belong to `<think>` and `</think>`. The opening tag also stands out in both DeepSeek base releases. A test based on that tag alone would flag the very models we used as controls.
 
-Take an expert with 10% of the vote. Copy it and give each copy 5%. The parameter count rises, yet the two copies still cast the same vote. **What can change an answer is which other experts get a say.**
+**What training examples left such a strong signal on the tool markers?** The weights tell us which tokens deserve scrutiny. Identifying a dataset, dating a training stage or establishing that a template was removed would require training or revision records.
 
-We started with the pretrained [GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base) from Z.ai and kept all 46 layers. We added 6,020 expert copies across 45 sparse layers, bringing the total to 11,780 routed slots, and expanded part of the first dense layer.
+[Input and output weights in Table 3 and Figures 4–5](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)
 
-Each token starts with eight leading experts. When eighth place has a clear lead, copies split existing contributions. When eighth and ninth are close, the next three or four candidates can receive **up to one quarter of the eighth expert’s own share**. Each sparse layer calls 11 or 12 routed slots plus a shared expert. [Routing implementation](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [Layer schedule](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json)
+## 4. What can a pretrained GLM do with zero additional training?
 
-**Zero dollars refers to additional training for this expansion.** We took zero gradient steps. Z.ai had already pretrained the base model. Engineering, storage and inference still incur costs.
+[The InfiX team](https://infix.io/news/infix-v1-launch) reports about **&#36;1 million in training compute**. We asked how far an existing model could go at a similar size without a single new gradient update.
 
-### One fixed model. Where did it win, and by how much?
+We kept all 46 layers of [GLM-4.5-Air-Base](https://huggingface.co/zai-org/GLM-4.5-Air-Base) and expanded it from 106.85B to 211.08B parameters. The result is **Zero-Dollar-V1-Base**.
 
-| Benchmark | InfiX paper | InfiX local | Zero-Dollar-V1-Base | Gap vs local InfiX |
+Give an expert 10% of the vote, then replace it with two identical copies at 5% each. Its contribution stays the same. To change the answer, we changed who gets a say at the cutoff. When the eighth expert has a clear lead, it keeps its share. When the ninth is close, three or four runners-up can split up to a quarter of the eighth expert’s own share. The router decides afresh for each token.
+
+We added 6,020 expert copies across the 45 sparse layers. Each uses 11 or 12 routed slots per token plus one shared expert.
+
+**The &#36;0 figure refers only to additional training.** Z.ai had already pretrained GLM. Engineering, storage and inference still cost money.
+
+[Inspect the routing rule](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py) · [Explore the layer configuration](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/accord.json)
+
+### 37 more code problems solved. Who led across all 23 benchmarks?
+
+On HumanEval+, Zero-Dollar passed 123 of 164 tasks and InfiX passed 110. On MBPP+, the counts were 258 and 234 out of 378. The two margins add up to **37 more passes**.
+
+| Benchmark | InfiX paper | InfiX local | Zero-Dollar local | Local gap |
 | :--- | ---: | ---: | ---: | ---: |
-| HumanEval+ · 164 tasks | 84.76 | 67.07 | **75.00** | **+7.93** |
-| MBPP+ · 378 tasks | 77.78 | 61.90 | **68.25** | **+6.35** |
-| Selected 12 · 67,426 records | 85.70 | 81.92 | 80.18 | −1.74 |
-| All 23 · 141,109 records | 80.59 | 79.31 | 73.52 | −5.79 |
+| HumanEval+ | 84.76 | 67.07 | **75.00** | **+7.93** |
+| MBPP+ | 77.78 | 61.90 | **68.25** | **+6.35** |
+| 12 selected after evaluation | 85.70 | 81.92 | 80.18 | −1.74 |
+| All 23 | 80.59 | **79.31** | 73.52 | **−5.79** |
 
-![Scores on the selected twelve benchmarks and the full suite of twenty-three](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig06_zero_dollar_vs_infix.png)
+The gap subtracts local InfiX scores from local Zero-Dollar scores on the same tasks. Both Zero-Dollar code scores fell below the [published InfiX results](https://arxiv.org/abs/2611.41324). Across 141,109 records, weighting each benchmark equally, **InfiX led by 5.79 points**.
 
-**The expanded model passed 37 more programming tasks.** The counts were 123 to 110 on HumanEval+ and 258 to 234 on MBPP+. Across all 23 benchmarks, InfiX led by 5.79 points. The two code results show how competitive an existing base can be. Neither the final parameter count nor the price tag tells us which component earned the overall lead.
+[Results and intervals by benchmark](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig06_zero_dollar_vs_infix.png) · [Table 4, page 11](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)
+
+> **How far can we trace the evidence?** Line 916 of Step-3.5 turns up at line 1162 of InfiX. The variable never helps either model load a weight, yet it pinpoints an instance of code reuse. To isolate what a million dollars of training added, we would need to test the same model before and after that training.
 
 **How to read the table**  
-We selected the 12 benchmarks after seeing results. Every Zero-Dollar score comes from one complete 46-layer run. Each benchmark counts equally. We expanded the model at load time for that run. The materialized 422 GB export has not had a separate full evaluation. The local InfiX column includes scoring corrections and retries for blank first responses. Both code tests allowed 512 generated tokens, a limit that 60 InfiX submissions reached. The paper column comes from the authors, whose evaluation conditions may differ from ours.
+We selected the 12 benchmarks (67,426 records) after seeing the results. Every Zero-Dollar score comes from one complete 46-layer run. Each benchmark counts equally. We expanded the model at load time for that run. The materialized 422 GB export has not had a separate full evaluation. The local InfiX column includes scoring corrections and retries for blank first responses. Both code tests allowed 512 generated tokens, a limit that 60 InfiX submissions reached. The paper column comes from the authors, whose evaluation conditions may differ from ours.
 
 <details>
-<summary>Recalculation notes for the original PDF</summary>
+<summary>Source and calculation notes</summary>
+
+Figure 2b illustrates the unused assignment. In the [actual code](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929), the dictionary lookup uses `actual_param_name` and the loader also receives `name`. Neither operation reads `fake_weight_name`.
 
 The tokenizer lists 1,283 added-token entries. Three reuse existing IDs, leaving 1,280 new positions. Using the median of the 1,280 InfiX input row lengths, the User and EOT ratios in Table 3 and Figure 4 are approximately 3,137× and 2,740×. The PDF gives 3,075× and 2,750×. Figure 4b uses the fifth percentile for the three DeepSeek checkpoints. Those reference values differ from the median described in Methods. These corrections do not change the benchmark scores.
 
@@ -118,7 +132,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 0ac6ac19ef7ee68e5b7d07bc22025b3d3cca2ad4 \
+  --revision 3093eb02563de7f708b2f2cefe58dd9f53951501 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -126,7 +140,7 @@ python3 verify.py
 
 Look for `Zero-Dollar-V1-Base release OK`. The default check verifies the index, all 124 shard sizes and hashes of the listed smaller files. Run `python3 verify.py --sha256` for a full read of roughly 422 GB.
 
-### Option A　Serve with SGLang
+### Option A · Serve with SGLang
 
 Review the [launcher](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/serve.sh) and [custom router](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/runtime/expansion.py). The script verifies the download again and pulls the pinned container image on first use.
 
@@ -148,7 +162,7 @@ curl -sS http://127.0.0.1:30000/v1/completions \
 
 Read the continuation from `choices[0].text`. The launcher publishes port 30000 on localhost only. It uses BF16, tensor parallelism 8 and expert parallelism 4, with an 8,192-token context and a maximum of 64 running requests.
 
-### Option B　Generate directly with Transformers
+### Option B · Generate directly with Transformers
 
 Start with PyTorch built for your GPU environment. Review the [model code](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/modeling_accord.py) before enabling `trust_remote_code=True`. That flag loads the bundled implementation for the variable expert counts and routing schedule.
 
@@ -186,6 +200,8 @@ Parameter counts include embeddings, the output head and router biases. They exc
 
 ## Citation
 
+**Model name**　If you searched for “InfiniX V1 209B,” the official model ID is [InfiX-ai/InfiX-V1-base](https://huggingface.co/InfiX-ai/InfiX-V1-base). Zero-Dollar-V1-Base is our independent GLM-based comparison model.
+
 > Model Cracker Team. (2026, December 20). *InfiX-V1-Base: Copied, Botched, Disguised* (Technical report, 18 pages).
 
 Use **(Model Cracker Team, 2026)** in text. Add the table or page number when citing a specific result.
@@ -202,6 +218,6 @@ Use **(Model Cracker Team, 2026)** in text. Add the table or page number when ci
   month       = dec,
   date        = {2026-12-20},
   langid      = {english},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/3cf64f09b1be520779ef7a3dfa8062b794369bc8/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
+  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/db0cc98d13e8ef5f24aae81ddb46edb1872474f8/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
 }
 ```
