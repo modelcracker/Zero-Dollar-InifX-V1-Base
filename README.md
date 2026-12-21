@@ -1,6 +1,6 @@
 <img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="34" height="34" alt="Model Cracker" align="left">
 
-[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md) · [Paper](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [Run](#inference-guide) · [Cite](#citation)
+[中文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/README.zh-CN.md) · [Research site](https://modelcracker.github.io/Zero-Dollar-V1-Base/) · [Paper](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Weights](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [Run](#inference-guide) · [Cite](#citation)
 
 # InfiX-V1-Base and Step-3.5 share 18 lines of code. Even the one nobody uses.
 
@@ -26,7 +26,7 @@ We compared the InfiX loader and the rest of its model implementation with **345
 
 One block starts at line 912 in Step-3.5 and line 1158 in InfiX. **All 18 lines match byte for byte**, down to the spaces and line breaks. The unused variable appears on line five.
 
-[Read lines 912–929 in Step-3.5](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [Figure 2, page 6](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)
+[Read lines 912–929 in Step-3.5](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [Figure 2, page 6](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [Line matches across 345 files](https://modelcracker.github.io/Zero-Dollar-V1-Base/#data)
 
 ## 2. Where do the parts of InfiX-V1-Base come from?
 
@@ -94,7 +94,7 @@ On HumanEval+, Zero-Dollar passed 123 of 164 tasks and InfiX passed 110. On MBPP
 
 The gap subtracts local InfiX scores from local Zero-Dollar scores on the same tasks. Both Zero-Dollar code scores fell below the [published InfiX results](https://arxiv.org/abs/2611.41324). Across 141,109 records, weighting each benchmark equally, **InfiX led by 5.79 points**.
 
-[Results and intervals by benchmark](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig06_zero_dollar_vs_infix.png) · [Table 4, page 11](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf)
+[Results and intervals by benchmark](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/en/fig06_zero_dollar_vs_infix.png) · [Table 4, page 11](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-Copied-Botched-Disguised.pdf) · [InfiX paper, Table 4](https://arxiv.org/pdf/2611.41324v3#page=25)
 
 > **How far can we trace the evidence?** Line 916 of Step-3.5 turns up at line 1162 of InfiX. The variable never helps either model load a weight, yet it pinpoints an instance of code reuse. To isolate what a million dollars of training added, we would need to test the same model before and after that training.
 
@@ -132,7 +132,7 @@ Start in the root of this source checkout. The commands download a pinned releas
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 3093eb02563de7f708b2f2cefe58dd9f53951501 \
+  --revision c7a48d78432bdf156cbdbafcd34f10be959f6772 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -218,6 +218,6 @@ Use **(Model Cracker Team, 2026)** in text. Add the table or page number when ci
   month       = dec,
   date        = {2026-12-20},
   langid      = {english},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/db0cc98d13e8ef5f24aae81ddb46edb1872474f8/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
+  url         = {https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf}
 }
 ```

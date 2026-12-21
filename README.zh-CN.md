@@ -1,6 +1,6 @@
 <img src="https://raw.githubusercontent.com/modelcracker/Zero-Dollar-V1-Base/main/ModelCracker-avatar.png" width="34" height="34" alt="Model Cracker" align="left">
 
-[en](https://github.com/modelcracker/Zero-Dollar-V1-Base) · [中文论文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [模型权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [推理](#推理指南) · [引用](#引用本报告)
+[en](https://github.com/modelcracker/Zero-Dollar-V1-Base) · [研究网站](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html) · [中文论文](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [模型权重](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base) · [推理](#推理指南) · [引用](#引用本报告)
 
 # InfiX-V1-Base 和阶跃，连没用的那行代码都一样
 
@@ -26,7 +26,7 @@
 
 把阶跃第 912 行和 InfiX 第 1158 行对齐，再往下读。**整整 18 行，连空格和换行都一样。** 那个用不上的变量，正好在第五行。
 
-[阶跃原代码第 912–929 行](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [报告图 2，第 6 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf)
+[阶跃原代码第 912–929 行](https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929) · [报告图 2，第 6 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [345 个文件的逐行比对数据](https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data)
 
 ## 2. 拆开 InfiX 的 209B，四家模型各能对上什么？
 
@@ -98,7 +98,7 @@ HumanEval+ 共 164 题，Zero-Dollar 通过 123 题，InfiX 通过 110 题。MBP
 
 分差按本地同题的 Zero-Dollar 减 InfiX 计算。两项代码成绩都低于 [InfiX 原论文](https://arxiv.org/abs/2611.41324)公布的分数。全套 141,109 条按 23 项等权平均，**InfiX 领先 5.79 分**。
 
-[查看逐项成绩与区间图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig06_zero_dollar_vs_infix.png) · [查看报告表 4，第 10 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf)
+[查看逐项成绩与区间图](https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/resolve/917940d8526c4cfc1c4715294d250491a4d81284/assets/zh/fig06_zero_dollar_vs_infix.png) · [查看报告表 4，第 10 页](https://github.com/modelcracker/Zero-Dollar-V1-Base/blob/main/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf) · [InfiX 原论文表 4](https://arxiv.org/pdf/2611.41324v3#page=25)
 
 > **我们能追到哪一步？** 阶跃的第 916 行，到了 InfiX 的第 1162 行。两份文件里，这个变量一次都没派上用场。推理代码的复用，证据精确到一行。至于一百万美元让模型多学会了什么，得拿训练前后的模型做同题对照。
 
@@ -136,7 +136,7 @@ HumanEval+ 共 164 题，Zero-Dollar 通过 123 题，InfiX 通过 110 题。MBP
 python3 -m pip install -U huggingface_hub
 model_dir="$(mktemp -d ../Zero-Dollar-V1-Base-weights.XXXXXXXX)" &&
 hf download modelcracker/Zero-Dollar-V1-Base \
-  --revision 3093eb02563de7f708b2f2cefe58dd9f53951501 \
+  --revision c7a48d78432bdf156cbdbafcd34f10be959f6772 \
   --local-dir "$model_dir" &&
 cd "$model_dir" &&
 python3 verify.py
@@ -222,6 +222,6 @@ print(tokenizer.decode(new_tokens, skip_special_tokens=True))
   month       = dec,
   date        = {2026-12-20},
   langid      = {chinese},
-  url         = {https://huggingface.co/modelcracker/Zero-Dollar-V1-Base/blob/db0cc98d13e8ef5f24aae81ddb46edb1872474f8/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf}
+  url         = {https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf}
 }
 ```
