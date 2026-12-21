@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InfiX-V1-Base and Step-3.5 code overlap across 345 SGLang files</title>
+<title>InfiX-V1-Base: Copied, Botched, Disguised</title>
 <meta name="description" content="We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.">
 <meta name="author" content="Model Cracker Team">
 <meta name="robots" content="index,follow,max-snippet:-1">
@@ -15,9 +15,9 @@
 <meta property="og:site_name" content="Model Cracker">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="article">
-<meta property="og:title" content="InfiX-V1-Base and Step-3.5 code overlap across 345 SGLang files">
+<meta property="og:title" content="InfiX-V1-Base: Copied, Botched, Disguised">
 <meta property="og:description" content="We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base and Step-3.5 share even the line they never use","inLanguage":"en","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base code matches across 345 SGLang files","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/#data","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base: Copied, Botched, Disguised","inLanguage":"en","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base code matches across 345 SGLang files","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/#data","description":"We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
 <style>
 :root{--ink:#1c232e;--rule:#d5d9d8;--red:#a03220;--muted:#525e68;--canvas:#fcfbf8}
 *{box-sizing:border-box}
@@ -31,6 +31,7 @@ header a,footer a,.nav a{white-space:nowrap}
 header b{font-size:.83rem;text-transform:uppercase;letter-spacing:.13em}
 b i{display:inline-block;vertical-align:-1px;width:11px;height:11px;margin-right:9px;background:var(--red);transform:rotate(45deg)}
 h1,h2{font-family:Georgia,"Songti SC",STSong,serif;line-height:1.15;text-wrap:balance;letter-spacing:-.028em;margin:.28em 0 .42em}
+h1 span{display:inline-block;white-space:nowrap}
 h1{font-size:clamp(2rem,5.1vw,3.9rem);max-width:910px}
 h2{font-size:clamp(1.58rem,3.2vw,2.15rem);margin:0 0 15px}
 :lang(zh-Hans) h1,:lang(zh-Hans) h2{line-height:1.32}
@@ -67,7 +68,7 @@ code{font: .88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 <main>
 <article>
 <div class="eyebrow">Independent analysis · 21 December 2026</div>
-<h1>InfiX-V1-Base and Step-3.5 share even the line they never use</h1>
+<h1><span>InfiX-V1-Base:</span> Copied, Botched, Disguised</h1>
 <p class="lede">We compared InfiX V1 inference code with 345 SGLang files. At eight consecutive lines per match, 211 lines matched Step-3.5 alone. At sixteen consecutive lines, 130 lines still matched Step alone.</p>
 <nav class="nav"><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-Copied-Botched-Disguised.pdf">Report PDF</a><a href="#data">Results</a><a href="matches.csv" download>File comparison ↓</a><a href="lines.csv" download>Line data ↓</a></nav>
 <section><h2>A name that never gets used</h2>

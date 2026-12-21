@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InfiX-V1-Base 与 Step-3.5 的代码重合度有多高？345 个文件及逐行数据</title>
+<title>InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座</title>
 <meta name="description" content="把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。">
 <meta name="author" content="Model Cracker Team">
 <meta name="robots" content="index,follow,max-snippet:-1">
@@ -15,9 +15,9 @@
 <meta property="og:site_name" content="Model Cracker">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="article">
-<meta property="og:title" content="InfiX-V1-Base 与 Step-3.5 的代码重合度有多高？345 个文件及逐行数据">
+<meta property="og:title" content="InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座">
 <meta property="og:description" content="把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base 与阶跃，连没用的那行代码都一样","inLanguage":"zh-Hans","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base 与 345 个 SGLang 文件的代码比对","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"InfiX-V1-Base：抄来的零件，拼成的四不像，冒充的基座","inLanguage":"zh-Hans","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","author":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"about":{"@type":"Thing","name":"InfiX-V1-Base","url":"https://huggingface.co/InfiX-ai/InfiX-V1-base","alternateName":"InfiX V1 Base"},"citation":["https://arxiv.org/abs/2611.41324v3","https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf","https://github.com/sgl-project/sglang/blob/e96e96757018ce842d570781ec8312f8c470493b/python/sglang/srt/models/step3p5.py#L912-L929"],"url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","mainEntityOfPage":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html","datePublished":"2026-12-21","hasPart":{"@type":"Dataset","name":"InfiX-V1-Base 与 345 个 SGLang 文件的代码比对","url":"https://modelcracker.github.io/Zero-Dollar-V1-Base/zh.html#data","description":"把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。","creator":{"@type":"Organization","name":"Model Cracker Team","url":"https://github.com/modelcracker"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/matches.csv"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://modelcracker.github.io/Zero-Dollar-V1-Base/lines.csv"}]}}</script>
 <style>
 :root{--ink:#1c232e;--rule:#d5d9d8;--red:#a03220;--muted:#525e68;--canvas:#fcfbf8}
 *{box-sizing:border-box}
@@ -31,6 +31,7 @@ header a,footer a,.nav a{white-space:nowrap}
 header b{font-size:.83rem;text-transform:uppercase;letter-spacing:.13em}
 b i{display:inline-block;vertical-align:-1px;width:11px;height:11px;margin-right:9px;background:var(--red);transform:rotate(45deg)}
 h1,h2{font-family:Georgia,"Songti SC",STSong,serif;line-height:1.15;text-wrap:balance;letter-spacing:-.028em;margin:.28em 0 .42em}
+h1 span{display:inline-block;white-space:nowrap}
 h1{font-size:clamp(2rem,5.1vw,3.9rem);max-width:910px}
 h2{font-size:clamp(1.58rem,3.2vw,2.15rem);margin:0 0 15px}
 :lang(zh-Hans) h1,:lang(zh-Hans) h2{line-height:1.32}
@@ -67,7 +68,7 @@ code{font: .88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 <main>
 <article>
 <div class="eyebrow">独立研究 · 2026 年 12 月 21 日</div>
-<h1>InfiX-V1-Base 与阶跃，连没用的那行代码都一样</h1>
+<h1><span>InfiX-V1-Base：</span><span>抄来的零件，</span><span>拼成的四不像，</span><span>冒充的基座</span></h1>
 <p class="lede">把 InfiX V1 的推理代码与 345 个 SGLang 文件逐一比对。要求连续 8 行完全一致，排除多处共用的代码后，211 行只匹配阶跃 Step-3.5。把门槛提高到 16 行，仍有 130 行只匹配阶跃。</p>
 <nav class="nav"><a href="https://modelcracker.github.io/Zero-Dollar-V1-Base/InfiX-V1-Base-%E6%8A%84%E6%9D%A5%E7%9A%84%E9%9B%B6%E4%BB%B6%EF%BC%8C%E6%8B%BC%E6%88%90%E7%9A%84%E5%9B%9B%E4%B8%8D%E5%83%8F%EF%BC%8C%E5%86%92%E5%85%85%E7%9A%84%E5%9F%BA%E5%BA%A7.pdf">中文报告 PDF</a><a href="#data">比较结果</a><a href="matches.csv" download>345 份比对结果 ↓</a><a href="lines.csv" download>逐行记录 ↓</a></nav>
 <section><h2>从一个用不上的变量说起</h2>
